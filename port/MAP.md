@@ -39,9 +39,9 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 | --- | --- | --- | --- | --- |
 | `W2-1` | Plain JSON storage repository (`manifest.json`, `entries/`, `trashcan.json`, `config.json`, `histories/`) + PotDb reader/importer with `SWITCHHOSTS_DATA_DIR` isolation | `v4.3.0:src/main/data/index.ts`, `bde063b2:src-tauri/src/storage/` | `cases.jsonl` read/write + PotDb import parity | `done` (`flutter analyze` 0 issues, atomic I/O + PotDb migration + path-traversal tests pass) |
 | `W2-2` | Configs CRUD (`get`/`set`/`update`/`all`) and basic data loading | `src/main/actions/config/*`, `src/main/actions/getBasicData.ts` | `cases.jsonl` diff replay | `done` (`ConfigService` defaults, `systemLocale`, partial patch, `ConfigChangeSet` tests pass) |
-| `W2-3` | Hosts list & content CRUD, trashcan move/restore/delete/clear | `src/main/actions/list/*`, `src/main/actions/trashcan/*` | `cases.jsonl` (including `test/main/trashcan.test.ts`) | `open` |
-| `W2-4` | Hosts apply history & post-apply command history (with `history_limit` pruning) | `src/main/actions/hosts/getHistoryList.ts`, `deleteHistory.ts`, `src/main/actions/cmd/*` | `cases.jsonl` diff replay | `open` |
-| `W2-5` | Import / export (local JSON file, remote URL, v3 migration format) | `src/main/actions/migrate/*` | `cases.jsonl` round-trip parity | `open` |
+| `W2-3` | Hosts list & content CRUD, trashcan move/restore/delete/clear | `src/main/actions/list/*`, `src/main/actions/trashcan/*` | `cases.jsonl` (including `test/main/trashcan.test.ts`) | `done` (all 4 `trashcan.test.ts` scenarios + missing-parent/wasActive pass) |
+| `W2-4` | Hosts apply history & post-apply command history (with `history_limit` pruning) | `src/main/actions/hosts/getHistoryList.ts`, `deleteHistory.ts`, `src/main/actions/cmd/*` | `cases.jsonl` diff replay | `done` (`HostsHistoryService` + `CommandHistoryService` pruning/ordering tests pass) |
+| `W2-5` | Import / export (local JSON file, remote URL, v3 migration format) | `src/main/actions/migrate/*` | `cases.jsonl` round-trip parity | `done` (v3/v4/v5 import/export, URL fetcher, non-destructive errors pass) |
 
 ## Wave 3 — Hosts Aggregation, Remote Refresh, System Apply & HTTP API
 
