@@ -47,10 +47,10 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 
 | Unit | Scope | `v4.3.0` Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W3-1` | Active hosts aggregation across local, remote, group (`include`), and folder nodes | `src/main/actions/list/getContentOfList.ts`, `src/main/actions/hosts/getContent.ts` | `cases.jsonl` byte-for-byte output diff | `open` |
-| `W3-2` | System hosts read/write (`append` vs `overwrite` markers), Linux `pkexec` elevation, post-apply shell command | `v4.3.0:src/main/actions/hosts/setSystemHosts.ts`, `bde063b2:src-tauri/src/hosts_apply/elevation.rs`, `v4.3.0:src/main/actions/cmd/tryToRun.ts` | `cases.jsonl` (`setSystemHosts.test.ts`) + isolated temp hosts file test | `open` |
-| `W3-3` | Remote hosts HTTP fetch (with optional proxy config) and interval cron refresh scheduler | `src/main/actions/hosts/refresh.ts`, `src/main/libs/request.ts`, `src/main/libs/cron.ts` | Local mock HTTP server differential tests | `open` |
-| `W3-4` | Local HTTP API server on port `50761` (`GET /`, `/remote-test`, `/api/list`, `/api/toggle`, local-only toggle) | `src/main/http/*` | `cases.jsonl` HTTP replay (`test/main/http.test.ts`) | `open` |
+| `W3-1` | Active hosts aggregation across local, remote, group (`include`), and folder nodes | `src/main/actions/list/getContentOfList.ts`, `src/main/actions/hosts/getContent.ts` | `cases.jsonl` byte-for-byte output diff | `done` (local/remote/group/folder/cycle/dedup tests pass) |
+| `W3-2` | System hosts read/write (`append` vs `overwrite` markers), Linux `pkexec` elevation, post-apply shell command | `v4.3.0:src/main/actions/hosts/setSystemHosts.ts`, `bde063b2:src-tauri/src/hosts_apply/elevation.rs`, `v4.3.0:src/main/actions/cmd/tryToRun.ts` | `cases.jsonl` (`setSystemHosts.test.ts`) + isolated temp hosts file test | `done` (`append`/`overwrite`, CRLF, `pkexec` fallback, 200-cap cmd runner pass) |
+| `W3-3` | Remote hosts HTTP fetch (with optional proxy config) and interval cron refresh scheduler | `src/main/actions/hosts/refresh.ts`, `src/main/libs/request.ts`, `src/main/libs/cron.ts` | Local mock HTTP server differential tests | `done` (loopback HTTP/proxy/`file://` + `RefreshScheduler` tests pass) |
+| `W3-4` | Local HTTP API server on port `50761` (`GET /`, `/remote-test`, `/api/list`, `/api/toggle`, local-only toggle) | `src/main/http/*` | `cases.jsonl` HTTP replay (`test/main/http.test.ts`) | `done` (all `v4.3.0:http.test.ts` routes, toggle, bind-error, stop tests pass) |
 
 ## Wave 4 — Desktop Shell, Main UI, Editor & Find
 
