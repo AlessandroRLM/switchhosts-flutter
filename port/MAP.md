@@ -27,10 +27,10 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 
 | Unit | Scope | `v4.3.0` Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W1-1` | Domain models (`HostItem` sealed hierarchy, `HostId`, `FolderMode`, `AppConfigs`, `TrashcanEntry`, `HostsHistoryEntry`, `Result<T, E>`) | `src/common/data.d.ts`, `src/common/default_configs.ts`, `src/common/constants.ts` | `cases.jsonl` JSON round-trip + `dart test` | `open` |
-| `W1-2` | Hosts text parsing, normalization, deduplication, and newline handling | `src/common/hostsFn.ts`, `src/common/normalize.ts`, `src/common/newlines.ts` | `cases.jsonl` (including `test/common/mock/normalize.001.*`) | `open` |
-| `W1-3` | Tree operations (flatten, lookup, reorder, folder choice-mode toggle rules) | `src/common/tree.ts`, `src/renderer/components/Tree/fn.ts` | `cases.jsonl` diff replay | `open` |
-| `W1-4` | Find/replace position matching, content splitting, and hosts syntax highlighter tokenizer | `src/main/actions/find/findPositionsInContent.ts`, `splitContent.ts`, `src/renderer/components/Editor/hosts_highlight.ts` | `cases.jsonl` (including `findInContent`, `splitContent`, `hosts_highlight` tests) | `open` |
+| `W1-1` | Domain models (`HostItem` sealed hierarchy, `HostId`, `FolderMode`, `AppConfigs`, `TrashcanEntry`, `HostsHistoryEntry`, `Result<T, E>`) | `src/common/data.d.ts`, `src/common/default_configs.ts`, `src/common/constants.ts` | `cases.jsonl` JSON round-trip + `dart test` | `done` (`flutter analyze` 0 issues, 0 escape hatches, models round-trip tests pass) |
+| `W1-2` | Hosts text parsing, normalization, deduplication, and newline handling | `src/common/hostsFn.ts`, `src/common/normalize.ts`, `src/common/newlines.ts` | `cases.jsonl` (including `test/common/mock/normalize.001.*`) | `done` (`22/22` `W1-2/cases.jsonl` exact match) |
+| `W1-3` | Tree operations (flatten, lookup, reorder, folder choice-mode toggle rules) | `src/common/tree.ts`, `src/renderer/components/Tree/fn.ts` | `cases.jsonl` diff replay | `done` (`18/18` `W1-3/cases.jsonl` exact match) |
+| `W1-4` | Find/replace position matching, content splitting, and hosts syntax highlighter tokenizer | `src/main/actions/find/findPositionsInContent.ts`, `splitContent.ts`, `src/renderer/components/Editor/hosts_highlight.ts` | `cases.jsonl` (including `findInContent`, `splitContent`, `hosts_highlight` tests) | `done` (`28/28` `W1-4/cases.jsonl` exact match) |
 | `W1-5` | Localization tables (all 9 `v4.3.0` locales + fallback resolution) | `src/common/i18n/` | Key-completeness test against `v4.3.0` locales | `open` |
 
 ## Wave 2 — Persistence, Config, History & Trashcan
