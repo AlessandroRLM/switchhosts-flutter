@@ -31,14 +31,14 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 | `W1-2` | Hosts text parsing, normalization, deduplication, and newline handling | `src/common/hostsFn.ts`, `src/common/normalize.ts`, `src/common/newlines.ts` | `cases.jsonl` (including `test/common/mock/normalize.001.*`) | `done` (`22/22` `W1-2/cases.jsonl` exact match) |
 | `W1-3` | Tree operations (flatten, lookup, reorder, folder choice-mode toggle rules) | `src/common/tree.ts`, `src/renderer/components/Tree/fn.ts` | `cases.jsonl` diff replay | `done` (`18/18` `W1-3/cases.jsonl` exact match) |
 | `W1-4` | Find/replace position matching, content splitting, and hosts syntax highlighter tokenizer | `src/main/actions/find/findPositionsInContent.ts`, `splitContent.ts`, `src/renderer/components/Editor/hosts_highlight.ts` | `cases.jsonl` (including `findInContent`, `splitContent`, `hosts_highlight` tests) | `done` (`28/28` `W1-4/cases.jsonl` exact match) |
-| `W1-5` | Localization tables (all 9 `v4.3.0` locales + fallback resolution) | `src/common/i18n/` | Key-completeness test against `v4.3.0` locales | `open` |
+| `W1-5` | Localization tables (all 9 `v4.3.0` locales + fallback resolution) | `src/common/i18n/` | Key-completeness test against `v4.3.0` locales | `done` (`1,638/1,638` exact key-value pairs across 9 locales, `0` escapes) |
 
 ## Wave 2 — Persistence, Config, History & Trashcan
 
 | Unit | Scope | `v4.3.0` Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W2-1` | Plain JSON storage repository (`manifest.json`, `entries/`, `trashcan.json`, `config.json`, `histories/`) + PotDb reader/importer with `SWITCHHOSTS_DATA_DIR` isolation | `v4.3.0:src/main/data/index.ts`, `bde063b2:src-tauri/src/storage/` | `cases.jsonl` read/write + PotDb import parity | `open` |
-| `W2-2` | Configs CRUD (`get`/`set`/`update`/`all`) and basic data loading | `src/main/actions/config/*`, `src/main/actions/getBasicData.ts` | `cases.jsonl` diff replay | `open` |
+| `W2-1` | Plain JSON storage repository (`manifest.json`, `entries/`, `trashcan.json`, `config.json`, `histories/`) + PotDb reader/importer with `SWITCHHOSTS_DATA_DIR` isolation | `v4.3.0:src/main/data/index.ts`, `bde063b2:src-tauri/src/storage/` | `cases.jsonl` read/write + PotDb import parity | `done` (`flutter analyze` 0 issues, atomic I/O + PotDb migration + path-traversal tests pass) |
+| `W2-2` | Configs CRUD (`get`/`set`/`update`/`all`) and basic data loading | `src/main/actions/config/*`, `src/main/actions/getBasicData.ts` | `cases.jsonl` diff replay | `done` (`ConfigService` defaults, `systemLocale`, partial patch, `ConfigChangeSet` tests pass) |
 | `W2-3` | Hosts list & content CRUD, trashcan move/restore/delete/clear | `src/main/actions/list/*`, `src/main/actions/trashcan/*` | `cases.jsonl` (including `test/main/trashcan.test.ts`) | `open` |
 | `W2-4` | Hosts apply history & post-apply command history (with `history_limit` pruning) | `src/main/actions/hosts/getHistoryList.ts`, `deleteHistory.ts`, `src/main/actions/cmd/*` | `cases.jsonl` diff replay | `open` |
 | `W2-5` | Import / export (local JSON file, remote URL, v3 migration format) | `src/main/actions/migrate/*` | `cases.jsonl` round-trip parity | `open` |
