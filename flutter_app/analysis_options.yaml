@@ -1,0 +1,67 @@
+# Strict Dart 3 + Flutter analyzer configuration.
+# Combines dart-best-practices and flutter-best-practices baselines.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - linux/**
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Dart strictness & silent-bug checks
+    always_declare_return_types: error
+    avoid_catches_without_on_clauses: error
+    avoid_catching_errors: error
+    avoid_dynamic_calls: error
+    avoid_function_literals_in_foreach_calls: error
+    avoid_type_to_string: error
+    avoid_void_async: error
+    cancel_subscriptions: error
+    close_sinks: error
+    collection_methods_unrelated_type: error
+    discarded_futures: error
+    only_throw_errors: error
+    strict_top_level_inference: error
+    unawaited_futures: error
+    use_rethrow_when_possible: error
+    # Flutter bug & correctness checks
+    avoid_web_libraries_in_flutter: error
+    no_logic_in_create_state: error
+    use_build_context_synchronously: error
+    use_full_hex_values_for_flutter_colors: error
+
+linter:
+  rules:
+    # Dart strictness & silent-bug rules
+    - always_declare_return_types
+    - avoid_catches_without_on_clauses
+    - avoid_catching_errors
+    - avoid_dynamic_calls
+    - avoid_function_literals_in_foreach_calls
+    - avoid_type_to_string
+    - avoid_void_async
+    - cancel_subscriptions
+    - close_sinks
+    - collection_methods_unrelated_type
+    - discarded_futures
+    - only_throw_errors
+    - strict_top_level_inference
+    - unawaited_futures
+    - use_rethrow_when_possible
+    # Flutter bug & correctness rules
+    - avoid_web_libraries_in_flutter
+    - no_logic_in_create_state
+    - use_build_context_synchronously
+    - use_full_hex_values_for_flutter_colors
+    # Flutter widget allocation & const canonicalization
+    - avoid_unnecessary_containers
+    - prefer_const_constructors
+    - prefer_const_constructors_in_immutables
+    - prefer_const_literals_to_create_immutables
+    - sized_box_for_whitespace
+    - use_colored_box
+    - use_decorated_box
+    - use_key_in_widget_constructors
