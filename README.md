@@ -1,6 +1,6 @@
 # SwitchHosts (Flutter)
 
-SwitchHosts (Flutter) is a Linux desktop port of SwitchHosts `v4.3.0`, built with Flutter and Dart to compare native AOT desktop execution against the upstream Electron (`v4.3.0`) and Tauri 2 (`v5.0.0-beta.22`) releases. It preserves the `v4.3.0` hosts management workflow, local HTTP API on port `50761`, Linux system tray integration, and automatic first-run import from legacy `~/.SwitchHosts` PotDb directories.
+SwitchHosts (Flutter) is an unofficial, experimental Linux desktop port of SwitchHosts `v4.3.0`, built with Flutter and Dart to compare native AOT desktop execution against the upstream Electron (`v4.3.0`) and Tauri 2 (`v5.0.0-beta.22`) releases. This fork is maintained independently under the Apache-2.0 license and is not affiliated with or endorsed by `oldj`. It preserves the `v4.3.0` hosts management workflow, local HTTP API on port `50761`, Linux system tray integration, and automatic first-run import from legacy `~/.SwitchHosts` PotDb directories.
 
 ## Features
 
