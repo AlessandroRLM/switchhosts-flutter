@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../domain/models/app_configs.dart';
 import '../../domain/models/host_item.dart';
+import '../dialogs/edit_hosts_info_dialog.dart';
 import '../left_panel/host_switch_button.dart';
 import '../left_panel/host_type_icon.dart';
 import '../state/switch_hosts_scope.dart';
@@ -23,62 +24,6 @@ typedef _TopBarSlice = ({
   String addLabel,
   String refreshLabel,
 });
-
-final class QuickAddHostDialog extends StatefulWidget {
-  const QuickAddHostDialog({super.key});
-
-  @override
-  State<QuickAddHostDialog> createState() => _QuickAddHostDialogState();
-}
-
-final class _QuickAddHostDialogState extends State<QuickAddHostDialog> {
-  final TextEditingController _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _confirm() {
-    final trimmed = _controller.text.trim();
-    if (trimmed.isEmpty) return;
-    Navigator.of(context).pop(trimmed);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Add new hosts'),
-      content: SizedBox(
-        width: 340,
-        child: TextField(
-          key: const Key('quick_add_title_field'),
-          controller: _controller,
-          autofocus: true,
-          decoration: const InputDecoration(
-            labelText: 'Hosts title',
-            border: OutlineInputBorder(),
-            isDense: true,
-          ),
-          onSubmitted: (_) => _confirm(),
-        ),
-      ),
-      actions: [
-        TextButton(
-          key: const Key('quick_add_cancel_button'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          key: const Key('quick_add_confirm_button'),
-          onPressed: _confirm,
-          child: const Text('OK'),
-        ),
-      ],
-    );
-  }
-}
 
 final class TopBar extends StatelessWidget {
   const TopBar({
@@ -100,12 +45,7 @@ final class TopBar extends StatelessWidget {
       customAdd();
       return;
     }
-    final title = await showDialog<String>(
-      context: context,
-      builder: (BuildContext dialogContext) => const QuickAddHostDialog(),
-    );
-    if (!context.mounted || title == null || title.isEmpty) return;
-    await SwitchHostsScope.read(context).addLocalHost(title: title);
+    await showEditHostsInfoDialog(context);
   }
 
   AppThemeMode _nextThemeMode(AppThemeMode current) => switch (current) {

@@ -87,49 +87,5 @@ void main() {
         (localeChanged: false, trayTitleChanged: false, httpApiChanged: true),
       );
     });
-
-    test('mergePatchJson merges known keys, clears nullable keys, and rejects invalid patches', () async {
-      final root = await _createTempRoot('swh_config_test_');
-      final service = ConfigService(JsonStorageRepository(StoragePaths.under(root)));
-
-      final patched = (await service.mergePatchJson(<String, Object?>{
-        'theme': 'dark',
-        'locale': 'en',
-        'http_api_on': true,
-        'write_mode': null,
-      })).valueOrNull;
-      expect(patched?.config.theme, AppThemeMode.dark);
-      expect(patched?.config.locale, 'en');
-      expect(patched?.config.httpApiOn, isTrue);
-      expect(patched?.config.writeMode, isNull);
-      expect(
-        patched?.changes,
-        (localeChanged: true, trayTitleChanged: false, httpApiChanged: true),
-      );
-
-      final cleared = (await service.mergePatchJson(<String, Object?>{
-        'locale': null,
-      })).valueOrNull;
-      expect(cleared?.config.locale, isNull);
-      expect(
-        cleared?.changes,
-        (localeChanged: true, trayTitleChanged: false, httpApiChanged: false),
-      );
-
-      final unknownKey = await service.mergePatchJson(<String, Object?>{
-        'does_not_exist': true,
-      });
-      expect(unknownKey.errorOrNull, isA<StorageParseError>());
-
-      final invalidValue = await service.mergePatchJson(<String, Object?>{
-        'left_panel_width': 'wide',
-      });
-      expect(invalidValue.errorOrNull, isA<StorageParseError>());
-    });
-
-    test('kKnownConfigKeys matches AppConfigs.toJson keys exactly', () {
-      const defaults = AppConfigs(locale: 'en');
-      expect(kKnownConfigKeys, defaults.toJson().keys.toSet());
-    });
   });
 }

@@ -7,7 +7,7 @@ import '../state/switch_hosts_controller.dart';
 import '../state/switch_hosts_scope.dart';
 import '../state/switch_hosts_state.dart';
 import '../theme/switch_hosts_theme.dart';
-import 'hosts_comment_ops.dart';
+import '../../domain/highlight/hosts_highlight.dart';
 import 'hosts_span_builder.dart';
 
 typedef _EditorToolbarInfo = ({
@@ -173,33 +173,72 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
     }
     final currentText = codeController.text;
     final selection = codeController.selection;
-    final nextText = toggleHostsComments(
-      currentText,
-      startLine: selection.baseIndex,
-      endLine: selection.extentIndex,
+    final currentLines = currentText.split('\n');
+    final baseOffset = _lineColToOffset(
+      currentLines,
+      selection.baseIndex,
+      selection.baseOffset,
     );
-    if (nextText == currentText) {
+    final extentOffset = _lineColToOffset(
+      currentLines,
+      selection.extentIndex,
+      selection.extentOffset,
+    );
+    final toggled = toggleCommentBySelection(
+      currentText,
+      baseOffset,
+      extentOffset,
+    );
+    if (!toggled.changed) {
       return;
     }
 
     _suppressOnChange = true;
     try {
-      codeController.text = nextText;
-      final lines = nextText.split('\n');
-      final maxLine = lines.isEmpty ? 0 : lines.length - 1;
-      final baseIdx = selection.baseIndex.clamp(0, maxLine);
-      final extentIdx = selection.extentIndex.clamp(0, maxLine);
+      codeController.text = toggled.content;
+      final nextLines = toggled.content.split('\n');
+      final (baseLine, baseCol) = _offsetToLineCol(
+        nextLines,
+        toggled.selectionStart,
+      );
+      final (extentLine, extentCol) = _offsetToLineCol(
+        nextLines,
+        toggled.selectionEnd,
+      );
       codeController.selection = CodeLineSelection(
-        baseIndex: baseIdx,
-        baseOffset: selection.baseOffset.clamp(0, lines[baseIdx].length),
-        extentIndex: extentIdx,
-        extentOffset: selection.extentOffset.clamp(0, lines[extentIdx].length),
+        baseIndex: baseLine,
+        baseOffset: baseCol,
+        extentIndex: extentLine,
+        extentOffset: extentCol,
       );
     } finally {
       _suppressOnChange = false;
     }
     _isDirty = true;
     _scheduleSave();
+  }
+
+  static int _lineColToOffset(List<String> lines, int lineIndex, int col) {
+    if (lines.isEmpty) return 0;
+    final clampedLine = lineIndex.clamp(0, lines.length - 1);
+    var offset = 0;
+    for (var i = 0; i < clampedLine; i += 1) {
+      offset += lines[i].length + 1;
+    }
+    return offset + col.clamp(0, lines[clampedLine].length);
+  }
+
+  static (int, int) _offsetToLineCol(List<String> lines, int targetOffset) {
+    if (lines.isEmpty) return (0, 0);
+    var remaining = targetOffset < 0 ? 0 : targetOffset;
+    for (var i = 0; i < lines.length; i += 1) {
+      final len = lines[i].length;
+      if (remaining <= len || i == lines.length - 1) {
+        return (i, remaining.clamp(0, len));
+      }
+      remaining -= len + 1;
+    }
+    return (lines.length - 1, lines.last.length);
   }
 
   @override

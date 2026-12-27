@@ -179,12 +179,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.byKey(const Key('quick_add_title_field')), findsOneWidget);
+    expect(find.byKey(const Key('edit_host_title_field')), findsOneWidget);
     await tester.enterText(
-      find.byKey(const Key('quick_add_title_field')),
+      find.byKey(const Key('edit_host_title_field')),
       'Dev Environment',
     );
-    await tester.tap(find.byKey(const Key('quick_add_confirm_button')));
+    await tester.tap(find.byKey(const Key('edit_host_save_button')));
 
     await _pumpUntil(tester, () {
       final state = controller.state;

@@ -319,20 +319,6 @@ final class SwitchHostsController extends ChangeNotifier {
     return item;
   }
 
-  Future<HostItem?> addLocalHost({
-    required String title,
-    String initialContent = '',
-  }) {
-    _idCounter += 1;
-    final id = HostId(
-      'local_${DateTime.now().microsecondsSinceEpoch}_$_idCounter',
-    );
-    return createHostItem(
-      LocalHostItem(id: id, title: title, on: false),
-      initialContent: initialContent,
-    );
-  }
-
   Future<void> reorderHosts(List<HostItem> updatedList) async {
     final setRes = await _services.hostsDataService.setList(updatedList);
     if (setRes is Err<void, StorageError>) {

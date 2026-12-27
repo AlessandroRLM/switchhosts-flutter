@@ -6,8 +6,6 @@ import 'storage_error.dart';
 
 int _tmpWriteSequence = 0;
 
-File tmpSiblingFor(File target) => File('${target.path}.tmp');
-
 File _uniqueTmpSiblingFor(File target) {
   _tmpWriteSequence += 1;
   return File('${target.path}.$pid.$_tmpWriteSequence.tmp');

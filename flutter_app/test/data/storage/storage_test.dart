@@ -106,12 +106,18 @@ void main() {
       final first = await atomicWriteString(target, '{"v":1}');
       expect(first.isOk, isTrue);
       expect(await target.readAsString(), '{"v":1}');
-      expect(await tmpSiblingFor(target).exists(), isFalse);
+      expect(
+        target.parent.listSync().where((e) => e.path.endsWith('.tmp')),
+        isEmpty,
+      );
 
       final second = await atomicWriteString(target, '{"v":2}');
       expect(second.isOk, isTrue);
       expect(await target.readAsString(), '{"v":2}');
-      expect(await tmpSiblingFor(target).exists(), isFalse);
+      expect(
+        target.parent.listSync().where((e) => e.path.endsWith('.tmp')),
+        isEmpty,
+      );
     });
 
     test('returns null when missing and StorageParseError on invalid utf8', () async {

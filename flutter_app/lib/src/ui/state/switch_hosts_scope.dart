@@ -10,16 +10,6 @@ final class SwitchHostsScope extends InheritedNotifier<SwitchHostsController> {
     super.key,
   }) : super(notifier: controller);
 
-  static SwitchHostsController watch(BuildContext context) {
-    final scope =
-        context.dependOnInheritedWidgetOfExactType<SwitchHostsScope>();
-    final controller = scope?.notifier;
-    if (controller == null) {
-      throw StateError('SwitchHostsScope not found in widget tree.');
-    }
-    return controller;
-  }
-
   static SwitchHostsController read(BuildContext context) {
     final scope = context.getInheritedWidgetOfExactType<SwitchHostsScope>();
     final controller = scope?.notifier;
