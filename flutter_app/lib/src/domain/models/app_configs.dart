@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import 'host_item.dart';
 
 enum WriteMode {
@@ -98,6 +100,7 @@ enum AppEnv {
   };
 }
 
+@immutable
 final class AppConfigs {
   const AppConfigs({
     this.leftPanelShow = true,

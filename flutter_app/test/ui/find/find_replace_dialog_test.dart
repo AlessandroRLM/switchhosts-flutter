@@ -270,7 +270,7 @@ void main() {
       );
 
       final systemHosts = await tester.runAsync<String>(
-        () => env.tempHostsFile.readAsString(),
+        env.tempHostsFile.readAsString,
       );
       expect(systemHosts, contains('127.0.0.1 prod.example.com'));
       expect(systemHosts, contains('127.0.0.2 dev.example.com'));
@@ -354,7 +354,7 @@ void main() {
       );
 
       final systemHosts = await tester.runAsync<String>(
-        () => env.tempHostsFile.readAsString(),
+        env.tempHostsFile.readAsString,
       );
       expect(systemHosts, contains('127.0.0.1 qa.example.com'));
       expect(systemHosts, contains('127.0.0.2 qa.example.com'));

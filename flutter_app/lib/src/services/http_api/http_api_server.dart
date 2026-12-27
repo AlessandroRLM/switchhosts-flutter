@@ -20,18 +20,22 @@ typedef HttpRequestLogger =
       DateTime timestamp,
     );
 
+typedef CachedHostsListProvider = List<HostItem> Function();
+
 DateTime _defaultNow() => DateTime.now();
 
 final class HttpApiServer {
   HttpApiServer({
     required this._hostsService,
     required this._onToggle,
+    this._cachedListProvider,
     DateTime Function()? now,
     this._onRequest,
   }) : _now = now ?? _defaultNow;
 
   final HostsDataService _hostsService;
   final OnToggleHostCallback _onToggle;
+  final CachedHostsListProvider? _cachedListProvider;
   final DateTime Function() _now;
   final HttpRequestLogger? _onRequest;
 
@@ -147,6 +151,18 @@ final class HttpApiServer {
   }
 
   Future<void> _handleList(HttpResponse response) async {
+    final cachedProvider = _cachedListProvider;
+    if (cachedProvider != null) {
+      final flat = flattenHosts(cachedProvider());
+      _writeJson(response, HttpStatus.ok, <String, Object?>{
+        'success': true,
+        'data': <Map<String, Object?>>[
+          for (final item in flat) item.toJson(),
+        ],
+      });
+      return;
+    }
+
     final listResult = await _hostsService.getList();
     switch (listResult) {
       case Err<List<HostItem>, StorageError>(:final error):
@@ -199,9 +215,12 @@ final class HttpApiServer {
   }
 
   void _writeText(HttpResponse response, int statusCode, String body) {
-    response.statusCode = statusCode;
-    response.headers.contentType = ContentType.text;
-    response.write(body);
+    final bytes = utf8.encode(body);
+    response
+      ..statusCode = statusCode
+      ..headers.contentType = ContentType.text
+      ..contentLength = bytes.length
+      ..add(bytes);
   }
 
   void _writeJson(
@@ -209,8 +228,11 @@ final class HttpApiServer {
     int statusCode,
     Map<String, Object?> payload,
   ) {
-    response.statusCode = statusCode;
-    response.headers.contentType = ContentType.json;
-    response.write(jsonEncode(payload));
+    final bytes = utf8.encode(jsonEncode(payload));
+    response
+      ..statusCode = statusCode
+      ..headers.contentType = ContentType.json
+      ..contentLength = bytes.length
+      ..add(bytes);
   }
 }

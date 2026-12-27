@@ -24,7 +24,6 @@ typedef _HistoryHeaderSlice = ({SwitchHostsI18n i18n, int historyLimit});
 Future<void> showHistoryDrawerDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    barrierDismissible: true,
     builder: (BuildContext dialogContext) => const HistoryDrawerDialog(),
   );
 }

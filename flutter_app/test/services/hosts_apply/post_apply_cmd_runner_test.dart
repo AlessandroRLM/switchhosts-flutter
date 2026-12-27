@@ -24,7 +24,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {

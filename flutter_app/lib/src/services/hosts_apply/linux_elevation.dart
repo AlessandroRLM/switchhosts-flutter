@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import '../../domain/models/result.dart';
@@ -22,7 +21,6 @@ Future<ProcessExecutionResult> _defaultProcessRunner(
   final result = await Process.run(
     executable,
     arguments,
-    runInShell: false,
   );
   return (
     exitCode: result.exitCode,
@@ -80,7 +78,7 @@ final class LinuxPkexecHostsWriter implements PrivilegedHostsWriter {
     );
 
     try {
-      await tmpFile.writeAsString(content, encoding: utf8, flush: true);
+      await tmpFile.writeAsString(content, flush: true);
     } on FileSystemException catch (e) {
       return Err<void, HostsApplyError>(
         HostsApplyIoError(
@@ -146,7 +144,7 @@ final class LinuxPkexecHostsWriter implements PrivilegedHostsWriter {
       };
     } finally {
       try {
-        if (await tmpFile.exists()) {
+        if (tmpFile.existsSync()) {
           await tmpFile.delete();
         }
       } on FileSystemException {

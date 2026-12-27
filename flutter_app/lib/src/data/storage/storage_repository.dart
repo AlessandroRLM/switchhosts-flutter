@@ -349,7 +349,7 @@ final class JsonStorageRepository implements StorageRepository {
     final dir = paths.historiesDir;
     final bool exists;
     try {
-      exists = await dir.exists();
+      exists = dir.existsSync();
     } on FileSystemException catch (e) {
       return Err<List<HostsHistoryEntry>, StorageError>(
         StorageIoError(path: dir.path, reason: e.message),

@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import '../../data/config/config_service.dart';
 import '../../data/hosts/hosts_data_service.dart';
 import '../../data/storage/storage_error.dart';
@@ -6,6 +8,15 @@ import '../../domain/models/app_configs.dart';
 import '../../domain/models/host_item.dart';
 import '../../domain/models/result.dart';
 import '../../domain/tree/hosts_tree_ops.dart';
+
+/// Minimum character count above which CPU-heavy normalization runs in a
+/// background isolate instead of blocking the UI/platform thread.
+const int kIsolateOffloadThresholdChars = 65536;
+
+String _normalizeOnWorker(String content) => normalizeHosts(
+  content,
+  options: const NormalizeOptions(removeDuplicateRecords: true, eol: '\n'),
+);
 
 final class HostsAggregator {
   const HostsAggregator({
@@ -77,13 +88,14 @@ final class HostsAggregator {
     }
 
     final joined = sections.join('\n\n');
-    final normalized = normalizeHosts(
-      joined,
-      options: NormalizeOptions(
-        removeDuplicateRecords: config.removeDuplicateRecords,
-        eol: '\n',
-      ),
-    );
+    final String normalized;
+    if (!config.removeDuplicateRecords) {
+      normalized = joined;
+    } else if (joined.length >= kIsolateOffloadThresholdChars) {
+      normalized = await Isolate.run(() => _normalizeOnWorker(joined));
+    } else {
+      normalized = _normalizeOnWorker(joined);
+    }
     return Ok<String, StorageError>(normalized);
   }
 

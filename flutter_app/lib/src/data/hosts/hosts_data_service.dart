@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../../domain/hosts_text/newlines.dart';
 import '../../domain/models/host_item.dart';
 import '../../domain/models/result.dart';
@@ -7,6 +9,7 @@ import '../storage/storage_repository.dart';
 
 int _defaultNowMs() => DateTime.now().millisecondsSinceEpoch;
 
+@immutable
 final class TrashMoveOutcome {
   const TrashMoveOutcome({
     required this.moved,

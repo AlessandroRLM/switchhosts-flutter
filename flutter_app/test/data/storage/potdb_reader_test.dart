@@ -9,7 +9,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -158,7 +158,6 @@ void main() {
       final migrationResult = await migrateFromPotDb(
         PotDbLayout.at(sourceRoot),
         targetRepo,
-        schemaVersion: (4, 3, 0, 0),
       );
       final summary = migrationResult.valueOrNull;
       expect(
@@ -174,7 +173,7 @@ void main() {
       );
 
       expect(
-        await File(joinStoragePath(targetPaths.entriesDir.path, '0.hosts')).exists(),
+        File(joinStoragePath(targetPaths.entriesDir.path, '0.hosts')).existsSync(),
         isFalse,
       );
       expect(

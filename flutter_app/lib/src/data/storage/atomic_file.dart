@@ -17,7 +17,7 @@ Future<Result<void, StorageError>> atomicWriteString(
 ) async {
   final parent = target.parent;
   try {
-    if (!await parent.exists()) {
+    if (!parent.existsSync()) {
       await parent.create(recursive: true);
     }
   } on FileSystemException catch (e) {
@@ -28,7 +28,7 @@ Future<Result<void, StorageError>> atomicWriteString(
 
   final tmp = _uniqueTmpSiblingFor(target);
   try {
-    await tmp.writeAsString(contents, encoding: utf8, flush: true);
+    await tmp.writeAsString(contents, flush: true);
   } on FileSystemException catch (e) {
     return Err<void, StorageError>(
       StorageIoError(path: tmp.path, reason: _formatFsError(e)),
@@ -49,7 +49,7 @@ Future<Result<void, StorageError>> atomicWriteString(
 Future<Result<String?, StorageError>> readStringIfExists(File file) async {
   final bool exists;
   try {
-    exists = await file.exists();
+    exists = file.existsSync();
   } on FileSystemException catch (e) {
     return Err<String?, StorageError>(
       StorageIoError(path: file.path, reason: _formatFsError(e)),

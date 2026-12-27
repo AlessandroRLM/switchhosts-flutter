@@ -113,7 +113,6 @@ Future<void> showAboutSwitchHostsDialog(
 }) {
   return showDialog<void>(
     context: context,
-    barrierDismissible: true,
     builder: (BuildContext dialogContext) {
       return SwitchHostsAboutDialog(versionFetcher: versionFetcher);
     },

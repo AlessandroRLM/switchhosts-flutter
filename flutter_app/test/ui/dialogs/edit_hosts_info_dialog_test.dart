@@ -59,8 +59,8 @@ _createHarness(WidgetTester tester, {RemoteHostsFetcher? remoteFetcher}) async {
     paths,
     systemHostsPathOverride: hostsFile.path,
     remoteFetcher: remoteFetcher,
-    now: () => DateTime(2026, 12, 27, 10, 30, 0),
-    nowMs: () => DateTime(2026, 12, 27, 10, 30, 0).millisecondsSinceEpoch,
+    now: () => DateTime(2026, 12, 27, 10, 30),
+    nowMs: () => DateTime(2026, 12, 27, 10, 30).millisecondsSinceEpoch,
   );
   return (tempDir: tempDir, hostsFile: hostsFile, services: services);
 }

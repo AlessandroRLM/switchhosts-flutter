@@ -176,6 +176,7 @@ final class _CommandHistoryPanel extends StatelessWidget {
                 ),
               )
             : ListView.builder(
+                key: const Key('pref_cmd_history_list'),
                 primary: false,
                 padding: const EdgeInsets.all(8),
                 itemCount: entries.length,

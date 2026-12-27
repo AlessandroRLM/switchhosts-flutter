@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../../data/config/config_service.dart';
 import '../../data/hosts/hosts_data_service.dart';
 import '../../data/storage/storage_error.dart';
@@ -20,6 +22,7 @@ String formatRefreshTimestamp(DateTime dt) {
   return '$year-$month-$day $hour:$minute:$second';
 }
 
+@immutable
 final class RefreshOutcome {
   const RefreshOutcome({
     required this.updatedItem,

@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 extension type const HostId._(String value) {
   factory HostId(String raw) {
     if (raw.isEmpty) {
@@ -248,6 +250,7 @@ sealed class HostItem {
   }
 }
 
+@immutable
 final class LocalHostItem extends HostItem {
   const LocalHostItem({
     required super.id,
@@ -304,6 +307,7 @@ final class LocalHostItem extends HostItem {
   String toString() => 'LocalHostItem(id: ${id.value}, title: $title, on: $on)';
 }
 
+@immutable
 final class RemoteHostItem extends HostItem {
   const RemoteHostItem({
     required super.id,
@@ -405,6 +409,7 @@ final class RemoteHostItem extends HostItem {
       'RemoteHostItem(id: ${id.value}, title: $title, on: $on, url: $url)';
 }
 
+@immutable
 final class GroupHostItem extends HostItem {
   GroupHostItem({
     required super.id,
@@ -477,6 +482,7 @@ final class GroupHostItem extends HostItem {
       'GroupHostItem(id: ${id.value}, title: $title, include: ${include.length})';
 }
 
+@immutable
 final class FolderHostItem extends HostItem {
   FolderHostItem({
     required super.id,
@@ -762,6 +768,7 @@ final class HostItemPatch {
   }
 }
 
+@immutable
 final class HostContent {
   const HostContent({required this.id, required this.content});
 
@@ -798,6 +805,7 @@ final class HostContent {
   String toString() => 'HostContent(id: ${id.value}, length: ${content.length})';
 }
 
+@immutable
 final class TrashcanEntry {
   const TrashcanEntry({
     required this.item,
@@ -864,6 +872,7 @@ final class TrashcanEntry {
       'TrashcanEntry(id: ${item.id.value}, addedAtMs: $addedAtMs, parentId: $parentId)';
 }
 
+@immutable
 final class HostsHistoryEntry {
   const HostsHistoryEntry({
     required this.id,
@@ -936,6 +945,7 @@ final class HostsHistoryEntry {
       'HostsHistoryEntry(id: ${id.value}, addedAtMs: $addedAtMs, label: $label)';
 }
 
+@immutable
 final class HostsBasicData {
   HostsBasicData({
     required List<HostItem> list,
@@ -1016,6 +1026,7 @@ final class HostsBasicData {
       'HostsBasicData(list: ${list.length}, trashcan: ${trashcan.length}, version: $version)';
 }
 
+@immutable
 final class CommandRunResult {
   const CommandRunResult({
     this.id,

@@ -74,8 +74,8 @@ Future<void> _waitUntil(bool Function() predicate) async {
 ({Directory tempDir, File hostsFile, SwitchHostsServices services})
 _createIsolatedServices() {
   final tempDir = Directory.systemTemp.createTempSync('swh_tray_test_');
-  final hostsFile = File('${tempDir.path}${Platform.pathSeparator}hosts');
-  hostsFile.writeAsStringSync('127.0.0.1 localhost\n', flush: true);
+  final hostsFile = File('${tempDir.path}${Platform.pathSeparator}hosts')
+    ..writeAsStringSync('127.0.0.1 localhost\n', flush: true);
   addTearDown(() {
     try {
       if (tempDir.existsSync()) {
@@ -216,11 +216,11 @@ void main() {
     test('serializes setMenu, setTitle, and setVisible wire payloads', () async {
       final recordedCalls = <MethodCall>[];
       final messenger =
-          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(_trayChannel, (MethodCall call) async {
-        recordedCalls.add(call);
-        return null;
-      });
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            ..setMockMethodCallHandler(_trayChannel, (MethodCall call) async {
+              recordedCalls.add(call);
+              return null;
+            });
       addTearDown(() {
         messenger.setMockMethodCallHandler(_trayChannel, null);
       });
@@ -306,10 +306,10 @@ void main() {
         );
 
         final messenger =
-            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-        messenger.setMockMethodCallHandler(_trayChannel, (MethodCall call) async {
-          return null;
-        });
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+              ..setMockMethodCallHandler(_trayChannel, (MethodCall call) async {
+                return null;
+              });
         addTearDown(() {
           messenger.setMockMethodCallHandler(_trayChannel, null);
         });

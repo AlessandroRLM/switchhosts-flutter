@@ -9,7 +9,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -70,9 +70,9 @@ void main() {
 
       final ensureResult = await paths.ensureDirs();
       expect(ensureResult.isOk, isTrue);
-      expect(await paths.entriesDir.exists(), isTrue);
-      expect(await paths.internalDir.exists(), isTrue);
-      expect(await paths.historiesDir.exists(), isTrue);
+      expect(paths.entriesDir.existsSync(), isTrue);
+      expect(paths.internalDir.existsSync(), isTrue);
+      expect(paths.historiesDir.existsSync(), isTrue);
 
       final tmpFiles = <File>[
         File(joinStoragePath(paths.root.path, 'manifest.json.tmp')),
@@ -90,9 +90,9 @@ void main() {
       final removed = await paths.cleanupTmpFiles();
       expect(removed, 4);
       for (final file in tmpFiles) {
-        expect(await file.exists(), isFalse);
+        expect(file.existsSync(), isFalse);
       }
-      expect(await keepFile.exists(), isTrue);
+      expect(keepFile.existsSync(), isTrue);
     });
   });
 

@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
@@ -17,20 +16,20 @@ import 'package:switchhosts_flutter/src/ui/state/app_services.dart';
 const String _screenshotPath = String.fromEnvironment('VERIFY_SCREENSHOT_PATH');
 
 Future<void> _captureBoundaryPng(GlobalKey boundaryKey, String outPath) async {
-  final RenderObject? renderObject =
+  final renderObject =
       boundaryKey.currentContext?.findRenderObject();
   if (renderObject is! RenderRepaintBoundary) {
     fail('Expected RenderRepaintBoundary for screenshot capture');
   }
-  final ui.Image image = await renderObject.toImage(pixelRatio: 1.0);
-  final ByteData? byteData = await image.toByteData(
+  final image = await renderObject.toImage();
+  final byteData = await image.toByteData(
     format: ui.ImageByteFormat.png,
   );
   image.dispose();
   if (byteData == null) {
     fail('Failed to encode screenshot PNG bytes');
   }
-  final File outFile = File(outPath);
+  final outFile = File(outPath);
   await outFile.parent.create(recursive: true);
   await outFile.writeAsBytes(byteData.buffer.asUint8List(), flush: true);
 }
@@ -76,9 +75,8 @@ void main() {
     final services = SwitchHostsServices.forPaths(
       StoragePaths.under(dataDir),
       systemHostsPathOverride: hostsPath,
-      httpApiPort: kHttpApiPort,
     );
-    final GlobalKey boundaryKey = GlobalKey();
+    final boundaryKey = GlobalKey();
 
     await tester.pumpWidget(
       RepaintBoundary(
@@ -172,7 +170,7 @@ void main() {
 
     if (_screenshotPath.isNotEmpty) {
       await _captureBoundaryPng(boundaryKey, _screenshotPath);
-      final File file = File(_screenshotPath);
+      final file = File(_screenshotPath);
       expect(file.existsSync(), isTrue);
       expect(file.lengthSync(), greaterThan(100));
     }

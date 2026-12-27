@@ -184,13 +184,13 @@ void main() {
 
       final insensitive = await env.service.findBy(
         'app',
-        const FindOptions(isRegExp: false, isIgnoreCase: true),
+        const FindOptions(),
       );
       expect(insensitive.valueOrNull?.single.positions.length, equals(2));
 
       final sensitive = await env.service.findBy(
         'app',
-        const FindOptions(isRegExp: false, isIgnoreCase: false),
+        const FindOptions(isIgnoreCase: false),
       );
       expect(sensitive.valueOrNull?.single.positions.length, equals(1));
       expect(
@@ -200,7 +200,7 @@ void main() {
 
       final regex = await env.service.findBy(
         r'ap[pi]\.local',
-        const FindOptions(isRegExp: true, isIgnoreCase: true),
+        const FindOptions(isRegExp: true),
       );
       expect(regex.valueOrNull?.single.positions.length, equals(3));
     });
@@ -295,7 +295,7 @@ void main() {
       final afterDedup = await env.service.addFindHistory(
         const FindHistoryEntry(
           value: 'term_10',
-          options: FindOptions(isRegExp: false, isIgnoreCase: false),
+          options: FindOptions(isIgnoreCase: false),
         ),
       );
 
@@ -358,6 +358,34 @@ void main() {
 
       expect(await env.service.getFindHistory(), isEmpty);
       expect(await env.service.getReplaceHistory(), isEmpty);
+    });
+
+    test('offloads large multi-host find via Isolate.run with exact parity',
+        () async {
+      final env = await createEnv();
+      final buf = StringBuffer();
+      for (var i = 0; i < 2500; i += 1) {
+        buf.writeln('0.0.0.1 large-${i.toString().padLeft(4, '0')}.test');
+      }
+      final largeContent = buf.toString();
+
+      await env.hostsData.setList(<HostItem>[
+        LocalHostItem(id: HostId('big_1'), title: 'Big One', on: false),
+      ]);
+      await env.hostsData.setContent(HostId('big_1'), largeContent);
+
+      final result = await env.service.findBy(
+        r'large-249\d',
+        const FindOptions(isRegExp: true),
+      );
+      expect(result.isOk, isTrue);
+      final matches = result.valueOrNull ?? const <FindHostMatch>[];
+      expect(matches.length, equals(1));
+      expect(matches.first.positions.length, equals(10));
+      expect(matches.first.positions.first.match, equals('large-2490'));
+      expect(matches.first.positions.first.line, equals(2491));
+      expect(matches.first.positions.last.match, equals('large-2499'));
+      expect(matches.first.positions.last.line, equals(2500));
     });
   });
 }

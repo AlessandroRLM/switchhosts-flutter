@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../storage/storage_error.dart';
 
 sealed class MigrateError {
@@ -8,6 +10,7 @@ sealed class MigrateError {
   String get message;
 }
 
+@immutable
 final class MigrateParseError extends MigrateError {
   const MigrateParseError({this.reason});
 
@@ -34,6 +37,7 @@ final class MigrateParseError extends MigrateError {
   String toString() => 'MigrateParseError(reason: $reason)';
 }
 
+@immutable
 final class MigrateInvalidData extends MigrateError {
   const MigrateInvalidData({this.reason});
 
@@ -60,6 +64,7 @@ final class MigrateInvalidData extends MigrateError {
   String toString() => 'MigrateInvalidData(reason: $reason)';
 }
 
+@immutable
 final class MigrateInvalidV3Data extends MigrateError {
   const MigrateInvalidV3Data({this.reason});
 
@@ -86,6 +91,7 @@ final class MigrateInvalidV3Data extends MigrateError {
   String toString() => 'MigrateInvalidV3Data(reason: $reason)';
 }
 
+@immutable
 final class MigrateNewVersion extends MigrateError {
   const MigrateNewVersion({this.majorVersion});
 
@@ -113,6 +119,7 @@ final class MigrateNewVersion extends MigrateError {
   String toString() => 'MigrateNewVersion(majorVersion: $majorVersion)';
 }
 
+@immutable
 final class MigrateInvalidDataKey extends MigrateError {
   const MigrateInvalidDataKey({this.reason});
 
@@ -139,6 +146,7 @@ final class MigrateInvalidDataKey extends MigrateError {
   String toString() => 'MigrateInvalidDataKey(reason: $reason)';
 }
 
+@immutable
 final class MigrateNetworkError extends MigrateError {
   const MigrateNetworkError({required this.message, this.statusCode});
 
@@ -165,6 +173,7 @@ final class MigrateNetworkError extends MigrateError {
       'MigrateNetworkError(statusCode: $statusCode, message: $message)';
 }
 
+@immutable
 final class MigrateStorageFailure extends MigrateError {
   const MigrateStorageFailure(this.error);
 

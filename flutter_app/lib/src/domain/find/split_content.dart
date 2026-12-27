@@ -1,6 +1,9 @@
+import 'package:meta/meta.dart';
+
 import 'find_positions.dart';
 
 /// A single segmented match chunk produced by [splitContent].
+@immutable
 final class ContentSplitPart {
   const ContentSplitPart({
     required this.before,

@@ -13,12 +13,7 @@ final class _OracleCase {
     required this.output,
   });
 
-  final String id;
-  final String fn;
-  final List<Object?> args;
-  final Object? output;
-
-  static _OracleCase parse(String line) {
+  factory _OracleCase.parse(String line) {
     final Object? decoded = jsonDecode(line);
     if (decoded case {
       'id': final String id,
@@ -31,6 +26,11 @@ final class _OracleCase {
     }
     fail('Invalid W1-2 oracle case: $line');
   }
+
+  final String id;
+  final String fn;
+  final List<Object?> args;
+  final Object? output;
 }
 
 HostsLine _parseHostsLineObject(Object? raw) {
@@ -189,7 +189,7 @@ void main() {
       );
       final b = HostsLine(
         ip: '127.0.0.1',
-        domains: ['a.test', 'b.test'],
+        domains: List<String>.of(const ['a.test', 'b.test']),
         comment: 'note',
       );
       final c = HostsLine(

@@ -115,7 +115,7 @@ void main() {
     WidgetTester tester,
   ) async {
     _configureViewport(tester);
-    final harness = await _createHarness(tester, httpApiPort: 0);
+    final harness = await _createHarness(tester);
     final controller = SwitchHostsController(services: harness.services);
     addTearDown(controller.dispose);
 
@@ -210,7 +210,13 @@ void main() {
       () => find.text('flushed dns cache').evaluate().isNotEmpty,
     );
     expect(find.text('flushed dns cache'), findsOneWidget);
-    expect(find.text('Success!'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('pref_cmd_history_list')),
+        matching: find.text('Success!'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.byKey(const Key('pref_cmd_history_clear')));
     await _pumpUntil(
@@ -221,7 +227,7 @@ void main() {
     expect(find.text('No record'), findsOneWidget);
 
     final remaining = await tester.runAsync(
-      () => harness.services.commandHistoryService.getHistoryList(),
+      harness.services.commandHistoryService.getHistoryList,
     );
     expect(remaining, isA<Ok<List<CommandRunResult>, StorageError>>());
     if (remaining is Ok<List<CommandRunResult>, StorageError>) {

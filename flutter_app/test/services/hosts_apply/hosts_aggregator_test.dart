@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:switchhosts_flutter/src/data/config/config.dart';
 import 'package:switchhosts_flutter/src/data/hosts/hosts.dart';
 import 'package:switchhosts_flutter/src/data/storage/storage.dart';
+import 'package:switchhosts_flutter/src/domain/hosts_text/hosts_normalize.dart';
 import 'package:switchhosts_flutter/src/domain/models/models.dart';
 import 'package:switchhosts_flutter/src/services/hosts_apply/hosts_apply.dart';
 
@@ -11,7 +12,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -272,6 +273,39 @@ void main() {
         (await f.aggregator.aggregateActiveHosts(list)).valueOrNull,
         '1.1.1.1 dup.test\n\n# invalid hosts (repeated): 2.2.2.2 dup.test\n3.3.3.3 uniq.test',
       );
+    });
+
+    test('offloads deduplication above threshold via Isolate.run identically', () async {
+      final f = await _createFixture('swh_agg_isolate_');
+      final buf = StringBuffer();
+      for (var i = 0; i < 2500; i += 1) {
+        buf.writeln('127.0.0.1 host-${i.toString().padLeft(4, '0')}.example.test');
+      }
+      buf.writeln('10.0.0.1 host-0001.example.test');
+      final largeContent = buf.toString();
+      expect(largeContent.length, greaterThan(kIsolateOffloadThresholdChars));
+
+      final list = <HostItem>[
+        LocalHostItem(id: HostId('large'), title: 'Large', on: true),
+      ];
+      expect((await f.hostsData.setList(list)).isOk, isTrue);
+      expect(
+        (await f.hostsData.setContent(HostId('large'), largeContent)).isOk,
+        isTrue,
+      );
+      expect(
+        (await f.configService.update(
+          (cfg) => cfg.copyWith(removeDuplicateRecords: true),
+        )).isOk,
+        isTrue,
+      );
+
+      final offloaded = (await f.aggregator.aggregateActiveHosts(list)).valueOrNull;
+      final expected = normalizeHosts(
+        largeContent,
+        options: const NormalizeOptions(removeDuplicateRecords: true, eol: '\n'),
+      );
+      expect(offloaded, equals(expected));
     });
   });
 }

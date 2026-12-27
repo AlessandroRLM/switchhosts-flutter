@@ -128,7 +128,7 @@ void main() {
     await _pumpUntil(tester, () => controller.state.hostsList.first.on == true);
     await _pumpUntil(tester, () => !controller.state.applying);
 
-    String written = '';
+    var written = '';
     await tester.runAsync(() async {
       written = await harness.hostsFile.readAsString();
     });

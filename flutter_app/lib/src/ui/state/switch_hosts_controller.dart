@@ -107,13 +107,17 @@ final class SwitchHostsController extends ChangeNotifier {
       }
     }
 
-    final configsResult = await _services.configService.getAll();
+    final (configsResult, basicResult, sysResult) = await (
+      _services.configService.getAll(),
+      _services.storage.loadBasicData(),
+      _services.systemHostsService.getSystemHosts(),
+    ).wait;
+
     final configs = switch (configsResult) {
       Ok<AppConfigs, StorageError>(:final value) => value,
       Err<AppConfigs, StorageError>() => const AppConfigs(),
     };
 
-    final basicResult = await _services.storage.loadBasicData();
     final (hostsList, trashcan, loadError) = switch (basicResult) {
       Ok<HostsBasicData, StorageError>(:final value) => (
         value.list,
@@ -127,7 +131,6 @@ final class SwitchHostsController extends ChangeNotifier {
       ),
     };
 
-    final sysResult = await _services.systemHostsService.getSystemHosts();
     final sysContent = switch (sysResult) {
       Ok<String, HostsApplyError>(:final value) => value,
       Err<String, HostsApplyError>() => '',
@@ -141,10 +144,8 @@ final class SwitchHostsController extends ChangeNotifier {
         i18n: SwitchHostsI18n(locale),
         hostsList: hostsList,
         trashcan: trashcan,
-        selectedTarget: const SystemHostsTarget(),
         editorContent: sysContent,
         editorRevision: _state.editorRevision + 1,
-        isReadOnly: true,
         leftPanelVisible: configs.leftPanelShow,
         leftPanelWidth: configs.leftPanelWidth.toDouble().clamp(180, 520),
         errorMessage: loadError,
@@ -213,7 +214,8 @@ final class SwitchHostsController extends ChangeNotifier {
     }
     _httpApiServer ??= HttpApiServer(
       hostsService: _services.hostsDataService,
-      onToggle: (HostId id, bool targetOn) => toggleHost(id, targetOn),
+      onToggle: toggleHost,
+      cachedListProvider: () => _state.hostsList,
     );
     final startRes = await _httpApiServer?.start(
       onlyLocal: configs.httpApiOnlyLocal,

@@ -138,7 +138,7 @@ void main() {
     (WidgetTester tester) async {
       setDesktopView(tester);
       final env = await tester.runAsync(
-        () => setUpIsolatedApp(initialSystemHosts: '127.0.0.1 localhost\n'),
+        setUpIsolatedApp,
       );
       expect(env, isNotNull);
       if (env == null) return;
@@ -192,7 +192,7 @@ void main() {
       );
 
       final hostsOnDisk = await tester.runAsync<String>(
-        () => env.tempHostsFile.readAsString(),
+        env.tempHostsFile.readAsString,
       );
       expect(hostsOnDisk, contains('# 127.0.0.1 dev.local'));
     },

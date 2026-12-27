@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../../data/storage/storage_error.dart';
 
 sealed class HostsApplyError {
@@ -6,6 +8,7 @@ sealed class HostsApplyError {
   String get message;
 }
 
+@immutable
 final class HostsApplyPermissionDenied extends HostsApplyError {
   const HostsApplyPermissionDenied({
     required this.path,
@@ -32,6 +35,7 @@ final class HostsApplyPermissionDenied extends HostsApplyError {
       'HostsApplyPermissionDenied(path: $path, message: $message)';
 }
 
+@immutable
 final class HostsApplyElevationCanceled extends HostsApplyError {
   const HostsApplyElevationCanceled({
     this.message = 'Elevation was canceled.',
@@ -52,6 +56,7 @@ final class HostsApplyElevationCanceled extends HostsApplyError {
   String toString() => 'HostsApplyElevationCanceled(message: $message)';
 }
 
+@immutable
 final class HostsApplyElevationToolMissing extends HostsApplyError {
   const HostsApplyElevationToolMissing({
     required this.executable,
@@ -79,6 +84,7 @@ final class HostsApplyElevationToolMissing extends HostsApplyError {
       'HostsApplyElevationToolMissing(executable: $executable, message: $message)';
 }
 
+@immutable
 final class HostsApplyIoError extends HostsApplyError {
   const HostsApplyIoError({
     required this.path,
@@ -104,6 +110,7 @@ final class HostsApplyIoError extends HostsApplyError {
   String toString() => 'HostsApplyIoError(path: $path, message: $message)';
 }
 
+@immutable
 final class HostsApplyStorageFailure extends HostsApplyError {
   const HostsApplyStorageFailure(this.error);
 

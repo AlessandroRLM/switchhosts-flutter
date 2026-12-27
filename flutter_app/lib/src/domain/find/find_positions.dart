@@ -1,5 +1,8 @@
+import 'package:meta/meta.dart';
+
 /// Match coordinates and surrounding line context returned by
 /// [findPositionsInContent].
+@immutable
 final class FindPosition {
   const FindPosition({
     required this.start,
@@ -69,7 +72,7 @@ final class FindPosition {
 }
 
 /// Finds all matches of [pattern] in [content] and computes line/column
-/// positions matching the reference line-tracking algorithm.
+/// positions matching the reference line-tracking algorithm in O(N) time.
 List<FindPosition> findPositionsInContent(
   String content,
   RegExp pattern, {
@@ -97,44 +100,40 @@ List<FindPosition> findPositionsInContent(
 
   final resultItems = <FindPosition>[];
   var line = 1;
-  var start = 0;
-  var remaining = content;
+  var cursor = 0;
 
   for (final matched in matchedTexts) {
-    final idx = remaining.indexOf(matched);
-    if (idx == -1) {
+    final matchStart = content.indexOf(matched, cursor);
+    if (matchStart == -1) {
       continue;
     }
 
-    final head = remaining.substring(0, idx);
-    remaining = remaining.substring(idx + matched.length);
+    line += _countNewlines(content, cursor, matchStart);
+    final matchEnd = matchStart + matched.length;
 
-    final headLines = head.split('\n');
-    line += headLines.length - 1;
-    start += head.length;
+    final prevNl = matchStart == 0 ? -1 : content.lastIndexOf('\n', matchStart - 1);
+    final before = content.substring(prevNl + 1, matchStart);
 
-    final beforeLines = content.substring(0, start).split('\n');
-    final before = switch (beforeLines) {
-      [..., final last] => last,
-      [] => '',
-    };
-    final after = switch (remaining.split('\n')) {
-      [final first, ...] => first,
-      [] => '',
-    };
+    final nextNl = content.indexOf('\n', matchEnd);
+    final after = nextNl == -1
+        ? content.substring(matchEnd)
+        : content.substring(matchEnd, nextNl);
 
-    final matchLines = matched.split('\n');
-    final endLine = line + matchLines.length - 1;
-    final endLinePos = switch (matchLines) {
-      [final single] => before.length + single.length,
-      [..., final lastLine] => lastLine.length,
-      [] => before.length,
-    };
+    final lastMatchNl = matched.lastIndexOf('\n');
+    final int endLine;
+    final int endLinePos;
+    if (lastMatchNl == -1) {
+      endLine = line;
+      endLinePos = before.length + matched.length;
+    } else {
+      endLine = line + _countNewlines(matched, 0, matched.length);
+      endLinePos = matched.length - lastMatchNl - 1;
+    }
 
     resultItems.add(
       FindPosition(
-        start: start,
-        end: start + matched.length,
+        start: matchStart,
+        end: matchEnd,
         before: before,
         match: matched,
         after: after,
@@ -145,10 +144,20 @@ List<FindPosition> findPositionsInContent(
       ),
     );
 
-    // Reference behavior intentionally advances only `start`, leaving `line`
-    // unadjusted for multi-line matches.
-    start += matched.length;
+    // Reference behavior intentionally advances only the offset cursor, leaving
+    // `line` unadjusted for multi-line matches.
+    cursor = matchEnd;
   }
 
   return List.unmodifiable(resultItems);
+}
+
+int _countNewlines(String text, int start, int end) {
+  var count = 0;
+  for (var i = start; i < end; i += 1) {
+    if (text.codeUnitAt(i) == 0x0A) {
+      count += 1;
+    }
+  }
+  return count;
 }

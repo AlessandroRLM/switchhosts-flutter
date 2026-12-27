@@ -19,6 +19,7 @@ enum TrayMenuItemType {
   final String wireName;
 }
 
+@immutable
 final class TrayMenuItem {
   const TrayMenuItem({
     required this.id,
@@ -106,8 +107,9 @@ List<TrayMenuItem> buildTrayMenuItems({
   visit(hostsList, 0);
 
   if (hostEntries.isNotEmpty) {
-    items.add(const TrayMenuItem.separator('sep_hosts'));
-    items.addAll(hostEntries);
+    items
+      ..add(const TrayMenuItem.separator('sep_hosts'))
+      ..addAll(hostEntries);
   }
 
   items.addAll(<TrayMenuItem>[

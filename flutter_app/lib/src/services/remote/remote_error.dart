@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../../data/storage/storage_error.dart';
 import '../../domain/models/host_item.dart';
 
@@ -9,6 +11,7 @@ sealed class RemoteRefreshError {
   String? get code => null;
 }
 
+@immutable
 final class InvalidHostId extends RemoteRefreshError {
   const InvalidHostId(this.id);
 
@@ -31,6 +34,7 @@ final class InvalidHostId extends RemoteRefreshError {
   String toString() => 'InvalidHostId(${id.value})';
 }
 
+@immutable
 final class NotRemoteHost extends RemoteRefreshError {
   const NotRemoteHost(this.id);
 
@@ -53,6 +57,7 @@ final class NotRemoteHost extends RemoteRefreshError {
   String toString() => 'NotRemoteHost(${id.value})';
 }
 
+@immutable
 final class MissingRemoteUrl extends RemoteRefreshError {
   const MissingRemoteUrl(this.id);
 
@@ -75,6 +80,7 @@ final class MissingRemoteUrl extends RemoteRefreshError {
   String toString() => 'MissingRemoteUrl(${id.value})';
 }
 
+@immutable
 final class RemoteFetchFailed extends RemoteRefreshError {
   const RemoteFetchFailed({
     required this.url,
@@ -105,6 +111,7 @@ final class RemoteFetchFailed extends RemoteRefreshError {
       'RemoteFetchFailed(url: $url, statusCode: $statusCode, reason: $reason)';
 }
 
+@immutable
 final class RemoteStorageFailure extends RemoteRefreshError {
   const RemoteStorageFailure(this.error);
 

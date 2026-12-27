@@ -21,7 +21,6 @@ import 'preferences_proxy_tab.dart';
 Future<void> showPreferencesDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
-    barrierDismissible: true,
     builder: (BuildContext dialogContext) => const PreferencesDialog(),
   );
 }
@@ -190,7 +189,7 @@ final class _PreferencesDialogState extends State<PreferencesDialog>
     final host = _proxyHostController.text.trim();
     final portRaw = _proxyPortController.text.trim();
 
-    int parsedPort = 0;
+    var parsedPort = 0;
     if (portRaw.isNotEmpty) {
       final candidate = int.tryParse(portRaw);
       if (candidate == null || candidate < 0 || candidate > 65535) {

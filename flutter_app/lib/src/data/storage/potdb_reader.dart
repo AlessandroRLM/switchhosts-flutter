@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:meta/meta.dart';
+
 import '../../domain/models/app_configs.dart';
 import '../../domain/models/host_item.dart';
 import '../../domain/models/result.dart';
@@ -10,6 +12,12 @@ import 'storage_paths.dart';
 import 'storage_repository.dart';
 
 final class PotDbLayout {
+  factory PotDbLayout.at(Directory root) => PotDbLayout._(
+    root: root,
+    swhdb: Directory(joinStoragePath(root.path, 'data')),
+    cfgdb: Directory(joinStoragePath(root.path, 'config')),
+  );
+
   const PotDbLayout._({
     required this.root,
     required this.swhdb,
@@ -19,12 +27,6 @@ final class PotDbLayout {
   final Directory root;
   final Directory swhdb;
   final Directory cfgdb;
-
-  factory PotDbLayout.at(Directory root) => PotDbLayout._(
-    root: root,
-    swhdb: Directory(joinStoragePath(root.path, 'data')),
-    cfgdb: Directory(joinStoragePath(root.path, 'config')),
-  );
 
   File get treeFile =>
       File(joinStoragePath(joinStoragePath(swhdb.path, 'list'), 'tree.json'));
@@ -45,9 +47,9 @@ final class PotDbLayout {
   );
 
   Future<bool> hasLegacyData() async {
-    return await treeFile.exists() ||
-        await trashcanFile.exists() ||
-        await cfgFile.exists();
+    return treeFile.existsSync() ||
+        trashcanFile.existsSync() ||
+        cfgFile.existsSync();
   }
 }
 
@@ -71,6 +73,7 @@ final class PotDbSnapshot {
   final List<Map<String, Object?>> history;
 }
 
+@immutable
 final class PotDbMigrationSummary {
   const PotDbMigrationSummary({
     required this.entriesWritten,

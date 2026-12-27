@@ -16,7 +16,6 @@ Future<bool?> showEditHostsInfoDialog(
 }) {
   return showDialog<bool>(
     context: context,
-    barrierDismissible: true,
     builder: (BuildContext dialogContext) {
       return EditHostsInfoDialog(editingItem: editingItem);
     },
@@ -244,7 +243,7 @@ final class _EditHostsInfoDialogState extends State<EditHostsInfoDialog> {
       final existing = widget.editingItem;
       if (existing == null) {
         final newId = controller.generateHostId(_selectedType.idPrefix);
-        final HostItem newItem = switch (_selectedType) {
+        final newItem = switch (_selectedType) {
           _HostTypeOption.local => LocalHostItem(
             id: newId,
             title: trimmedTitle,
@@ -277,7 +276,7 @@ final class _EditHostsInfoDialogState extends State<EditHostsInfoDialog> {
           Navigator.of(context).pop(true);
         }
       } else {
-        final HostItem updatedItem = switch (existing) {
+        final updatedItem = switch (existing) {
           final LocalHostItem local => local.copyWith(title: trimmedTitle),
           final RemoteHostItem remote => remote.copyWith(
             title: trimmedTitle,

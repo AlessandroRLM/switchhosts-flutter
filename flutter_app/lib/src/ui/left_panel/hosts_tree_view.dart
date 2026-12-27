@@ -432,7 +432,7 @@ final class _FolderModeBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = SwitchHostsColors.of(context);
-    final (String label, String tooltip)? badge = switch (mode) {
+    final badge = switch (mode) {
       FolderMode.single => ('1', singleTooltip),
       FolderMode.multiple => ('*', multipleTooltip),
       FolderMode.inherit => null,

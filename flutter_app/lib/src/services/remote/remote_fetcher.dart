@@ -116,7 +116,7 @@ final class HttpRemoteHostsFetcher implements RemoteHostsFetcher {
 
     final filePath = fileUri.toFilePath();
     try {
-      final content = await File(filePath).readAsString(encoding: utf8);
+      final content = await File(filePath).readAsString();
       return Ok<String, RemoteRefreshError>(content);
     } on FileSystemException catch (e) {
       return Err<String, RemoteRefreshError>(

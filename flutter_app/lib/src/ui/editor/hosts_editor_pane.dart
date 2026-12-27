@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:re_editor/re_editor.dart';
 
+import '../../domain/highlight/hosts_highlight.dart';
 import '../state/switch_hosts_controller.dart';
 import '../state/switch_hosts_scope.dart';
 import '../state/switch_hosts_state.dart';
 import '../theme/switch_hosts_theme.dart';
-import '../../domain/highlight/hosts_highlight.dart';
 import 'hosts_span_builder.dart';
 
 typedef _EditorToolbarInfo = ({
@@ -35,6 +35,7 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
   Timer? _saveTimer;
   int _lastRevision = -1;
   String _lastSyncedText = '';
+  CodeLines? _lastSyncedCodeLines;
   bool _isDirty = false;
   bool _suppressOnChange = false;
 
@@ -59,10 +60,12 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
       _lastSyncedText = initial.editorContent;
       final existingCodeController = _codeController;
       if (existingCodeController == null) {
-        _codeController = CodeLineEditingController(
+        final created = CodeLineEditingController(
           codeLines: CodeLines.fromText(initial.editorContent),
           spanBuilder: hostsCodeLineSpanBuilder,
         );
+        _codeController = created;
+        _lastSyncedCodeLines = created.codeLines;
       } else {
         _syncControllerText(existingCodeController, initial.editorContent);
       }
@@ -90,7 +93,6 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
       _saveTimer?.cancel();
       _isDirty = false;
       _lastRevision = state.editorRevision;
-      _lastSyncedText = state.editorContent;
       _syncControllerText(codeController, state.editorContent);
     }
   }
@@ -99,12 +101,15 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
     CodeLineEditingController codeController,
     String content,
   ) {
-    if (codeController.text == content) {
+    if (_lastSyncedText == content &&
+        identical(codeController.codeLines, _lastSyncedCodeLines)) {
       return;
     }
+    _lastSyncedText = content;
     _suppressOnChange = true;
     try {
       codeController.text = content;
+      _lastSyncedCodeLines = codeController.codeLines;
     } finally {
       _suppressOnChange = false;
     }
@@ -120,12 +125,7 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
     if (_suppressOnChange) {
       return;
     }
-    final codeController = _codeController;
-    if (codeController == null) {
-      return;
-    }
-    final text = codeController.text;
-    if (!_isDirty && text == _lastSyncedText) {
+    if (!_isDirty && identical(value.codeLines, _lastSyncedCodeLines)) {
       return;
     }
     _isDirty = true;
@@ -150,6 +150,7 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
     _isDirty = false;
     final text = codeController.text;
     _lastSyncedText = text;
+    _lastSyncedCodeLines = codeController.codeLines;
     unawaited(controller.saveCurrentContent(text));
   }
 
@@ -163,6 +164,7 @@ final class _HostsEditorPaneState extends State<HostsEditorPane> {
     _isDirty = false;
     final text = codeController.text;
     _lastSyncedText = text;
+    _lastSyncedCodeLines = codeController.codeLines;
     unawaited(controller.saveCurrentContent(text));
   }
 

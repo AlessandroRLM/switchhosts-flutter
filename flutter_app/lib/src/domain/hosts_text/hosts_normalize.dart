@@ -1,8 +1,9 @@
 import 'dart:io';
 
-final RegExp _whitespacePattern = RegExp(r'\s+');
+import 'package:meta/meta.dart';
 
 /// Structured representation of a single parsed hosts file line.
+@immutable
 final class HostsLine {
   HostsLine({
     this.ip = '',
@@ -60,30 +61,79 @@ final class NormalizeOptions {
   final String? eol;
 }
 
+bool _isAsciiOrUnicodeWhitespace(int codeUnit) =>
+    codeUnit == 0x20 ||
+    codeUnit == 0x09 ||
+    codeUnit == 0x0D ||
+    codeUnit == 0x0A ||
+    codeUnit == 0x0B ||
+    codeUnit == 0x0C ||
+    codeUnit == 0xA0 ||
+    codeUnit == 0xFEFF;
+
+({String ip, List<String> domains, String comment}) _scanHostsLine(
+  String line,
+) {
+  final hashIdx = line.indexOf('#');
+  final contentEnd = hashIdx == -1 ? line.length : hashIdx;
+  final comment = hashIdx == -1 ? '' : line.substring(hashIdx + 1).trim();
+
+  var i = 0;
+  while (i < contentEnd && _isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
+    i += 1;
+  }
+  if (i >= contentEnd) {
+    return (ip: '', domains: const <String>[], comment: comment);
+  }
+
+  final ipStart = i;
+  while (i < contentEnd && !_isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
+    i += 1;
+  }
+  final ip = line.substring(ipStart, i);
+
+  List<String>? domains;
+  while (i < contentEnd) {
+    while (i < contentEnd && _isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
+      i += 1;
+    }
+    if (i >= contentEnd) {
+      break;
+    }
+    final tokStart = i;
+    while (i < contentEnd && !_isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
+      i += 1;
+    }
+    (domains ??= <String>[]).add(line.substring(tokStart, i));
+  }
+
+  return (ip: ip, domains: domains ?? const <String>[], comment: comment);
+}
+
 /// Parses a single hosts line into its IP, domain list, and trailing comment.
 HostsLine parseLine(String line) {
-  final hashParts = line.split('#');
-  final (contentPart, commentParts) = switch (hashParts) {
-    [final first, ...final rest] => (first, rest),
-    [] => ('', const <String>[]),
-  };
-
-  final comment = commentParts.join('#').trim();
-  final collapsed = contentPart.trim().replaceAll(_whitespacePattern, ' ');
-  final tokens = collapsed.split(' ');
-
-  final (ip, domains) = switch (tokens) {
-    [final first, ...final rest] => (first, rest),
-    [] => ('', const <String>[]),
-  };
-
-  return HostsLine(ip: ip, domains: domains, comment: comment);
+  final scanned = _scanHostsLine(line);
+  return HostsLine(
+    ip: scanned.ip,
+    domains: scanned.domains,
+    comment: scanned.comment,
+  );
 }
 
 /// Formats a [HostsLine] back into canonical hosts-file text.
-String formatLine(HostsLine line) {
-  final comment = line.comment.isNotEmpty ? '# ${line.comment}' : '';
-  return [line.ip, line.domains.join(' '), comment].join(' ').trim();
+String formatLine(HostsLine line) =>
+    _formatParts(line.ip, line.domains, line.comment);
+
+String _formatParts(String ip, List<String> domains, String comment) {
+  final hasComment = comment.isNotEmpty;
+  if (ip.isEmpty && domains.isEmpty) {
+    return hasComment ? '# $comment' : '';
+  }
+  final domainsText = domains.length == 1 ? domains[0] : domains.join(' ');
+  if (hasComment) {
+    return '$ip $domainsText # $comment'.trim();
+  }
+  return '$ip $domainsText'.trim();
 }
 
 /// Normalizes [hostsContent] according to [options].
@@ -98,53 +148,64 @@ String normalizeHosts(
 }
 
 String _removeDuplicateRecords(String content, String? eol) {
-  final domainIpMap = <String, String>{};
-  final lines = content.split('\n');
-  final newLines = <String>[];
+  final seenV4 = <String>{};
+  final seenV6 = <String>{};
+  final separator = eol ?? Platform.lineTerminator;
+  final out = StringBuffer();
+  var lineStart = 0;
+  var isFirstOutput = true;
 
-  for (final line in lines) {
-    final parsed = parseLine(line);
-    if (parsed.ip.isEmpty || parsed.domains.isEmpty) {
-      newLines.add(line);
-      continue;
+  void appendLine(String value) {
+    if (!isFirstOutput) {
+      out.write(separator);
     }
+    isFirstOutput = false;
+    out.write(value);
+  }
 
-    final ipVersion = parsed.ip.contains(':') ? 6 : 4;
-    final newDomains = <String>[];
-    final duplicateDomains = <String>[];
+  while (true) {
+    final nlIdx = content.indexOf('\n', lineStart);
+    final line = nlIdx == -1
+        ? content.substring(lineStart)
+        : content.substring(lineStart, nlIdx);
 
-    for (final domain in parsed.domains) {
-      final key = '${domain}_$ipVersion';
-      if (domainIpMap.containsKey(key)) {
-        duplicateDomains.add(domain);
+    final scanned = _scanHostsLine(line);
+    if (scanned.ip.isEmpty || scanned.domains.isEmpty) {
+      appendLine(line);
+    } else {
+      final seen = scanned.ip.contains(':') ? seenV6 : seenV4;
+      if (scanned.domains.length == 1) {
+        final domain = scanned.domains[0];
+        if (seen.add(domain)) {
+          appendLine(_formatParts(scanned.ip, scanned.domains, scanned.comment));
+        } else {
+          appendLine('# invalid hosts (repeated): ${scanned.ip} $domain');
+        }
       } else {
-        newDomains.add(domain);
-        domainIpMap[key] = parsed.ip;
+        final newDomains = <String>[];
+        final duplicateDomains = <String>[];
+        for (final domain in scanned.domains) {
+          if (seen.add(domain)) {
+            newDomains.add(domain);
+          } else {
+            duplicateDomains.add(domain);
+          }
+        }
+        if (newDomains.isNotEmpty) {
+          appendLine(_formatParts(scanned.ip, newDomains, scanned.comment));
+        }
+        if (duplicateDomains.isNotEmpty) {
+          final repeated = _formatParts(scanned.ip, duplicateDomains, '');
+          appendLine('# invalid hosts (repeated): $repeated');
+        }
       }
     }
 
-    if (newDomains.isNotEmpty) {
-      newLines.add(
-        formatLine(
-          HostsLine(
-            ip: parsed.ip,
-            domains: newDomains,
-            comment: parsed.comment,
-          ),
-        ),
-      );
+    if (nlIdx == -1) {
+      break;
     }
-    if (duplicateDomains.isNotEmpty) {
-      final repeated = formatLine(
-        HostsLine(ip: parsed.ip, domains: duplicateDomains),
-      );
-      newLines.add(
-        formatLine(
-          HostsLine(comment: 'invalid hosts (repeated): $repeated'),
-        ),
-      );
-    }
+    lineStart = nlIdx + 1;
   }
 
-  return newLines.join(eol ?? Platform.lineTerminator);
+  return out.toString();
 }

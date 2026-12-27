@@ -161,7 +161,7 @@ void main() {
 
     expect(dialogResult, WriteMode.overwrite);
     final persisted = await tester.runAsync(
-      () => harness.services.configService.getAll(),
+      harness.services.configService.getAll,
     );
     expect(persisted, isA<Ok<AppConfigs, StorageError>>());
     if (persisted is Ok<AppConfigs, StorageError>) {
@@ -220,7 +220,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(dialogResult, WriteMode.overwrite);
-      String written = '';
+      var written = '';
       await tester.runAsync(() async {
         written = await harness.hostsFile.readAsString();
       });

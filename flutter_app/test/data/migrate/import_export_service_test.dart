@@ -10,7 +10,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -232,7 +232,7 @@ void main() {
         srcRepo,
       ).exportToFile(backupFile);
       expect(exportFileResult.valueOrNull?.path, backupFile.path);
-      expect(await backupFile.exists(), isTrue);
+      expect(backupFile.existsSync(), isTrue);
 
       final importResult = await ImportExportService(
         dstRepo,
@@ -430,12 +430,12 @@ void main() {
         '10.0.0.3 half.local',
       );
       expect(
-        await File(
+        File(
           joinStoragePath(
             StoragePaths.under(dstRoot).entriesDir.path,
             '0.hosts',
           ),
-        ).exists(),
+        ).existsSync(),
         isFalse,
       );
       expect((await dstRepo.readTrashcan()).valueOrNull, isEmpty);
@@ -701,12 +701,12 @@ void main() {
       }
 
       expect(
-        await File(
+        File(
           joinStoragePath(
             StoragePaths.under(dstRoot).entriesDir.path,
             'tmp.hosts',
           ),
-        ).exists(),
+        ).existsSync(),
         isFalse,
       );
     });

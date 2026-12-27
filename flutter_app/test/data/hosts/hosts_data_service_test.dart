@@ -9,7 +9,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -20,7 +20,7 @@ Future<Directory> _createTempRoot(String prefix) async {
 }
 
 Future<int> _countEntryFiles(StoragePaths paths) async {
-  if (!await paths.entriesDir.exists()) return 0;
+  if (!paths.entriesDir.existsSync()) return 0;
   var count = 0;
   await for (final entity in paths.entriesDir.list(followLinks: false)) {
     if (entity is File && entity.path.endsWith('.hosts')) {

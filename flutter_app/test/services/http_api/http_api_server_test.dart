@@ -11,7 +11,7 @@ Future<Directory> _createTempDir(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -312,6 +312,46 @@ void main() {
       );
       expect(conflict.errorOrNull, isA<HttpApiBindError>());
       expect(second.isRunning, isFalse);
+    });
+
+    test('serves /api/list from cachedListProvider with explicit Content-Length', () async {
+      final dir = await _createTempDir('swh_http_cached_');
+      final storage = JsonStorageRepository(StoragePaths.under(dir));
+      final hostsService = HostsDataService(storage);
+      final cachedItems = <HostItem>[
+        LocalHostItem(id: HostId('mem-1'), title: 'In Memory', on: true),
+      ];
+
+      final server = HttpApiServer(
+        hostsService: hostsService,
+        onToggle: (HostId _, bool _) async {},
+        cachedListProvider: () => cachedItems,
+      );
+      addTearDown(server.stop);
+
+      final port = (await server.start(onlyLocal: true, port: 0)).valueOrNull ?? 0;
+      final client = HttpClient();
+      addTearDown(() => client.close(force: true));
+
+      final request = await client.getUrl(
+        Uri.parse('http://127.0.0.1:$port/api/list'),
+      );
+      final response = await request.close();
+      final body = await response.transform(utf8.decoder).join();
+
+      expect(response.statusCode, HttpStatus.ok);
+      expect(response.contentLength, greaterThan(0));
+      expect(response.headers.value(HttpHeaders.transferEncodingHeader), isNull);
+      final Object? decoded = jsonDecode(body);
+      expect(decoded, isA<Map<String, Object?>>());
+      if (decoded case {
+        'success': true,
+        'data': [{'id': 'mem-1', 'title': 'In Memory', 'on': true}],
+      }) {
+        // Exact cached list payload verified.
+      } else {
+        fail('Unexpected /api/list response payload: $decoded');
+      }
     });
   });
 }

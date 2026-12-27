@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 sealed class Result<T, E> {
   const Result();
 
@@ -19,6 +21,7 @@ sealed class Result<T, E> {
   };
 }
 
+@immutable
 final class Ok<T, E> extends Result<T, E> {
   const Ok(this.value);
 
@@ -35,6 +38,7 @@ final class Ok<T, E> extends Result<T, E> {
   String toString() => 'Ok($value)';
 }
 
+@immutable
 final class Err<T, E> extends Result<T, E> {
   const Err(this.error);
 

@@ -9,7 +9,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -78,9 +78,9 @@ void main() {
         remaining?.map((e) => e.id.value).toList(),
         <String>['snap-5', 'snap-4', 'snap-3'],
       );
-      expect(await File('${paths.historiesDir.path}/snap-1.json').exists(), isFalse);
-      expect(await File('${paths.historiesDir.path}/snap-2.json').exists(), isFalse);
-      expect(await File('${paths.historiesDir.path}/snap-5.json').exists(), isTrue);
+      expect(File('${paths.historiesDir.path}/snap-1.json').existsSync(), isFalse);
+      expect(File('${paths.historiesDir.path}/snap-2.json').existsSync(), isFalse);
+      expect(File('${paths.historiesDir.path}/snap-5.json').existsSync(), isTrue);
     });
 
     test('does not prune when historyLimit is 0 (unlimited)', () async {
@@ -151,7 +151,7 @@ void main() {
       );
 
       final cmdFile = File('${paths.internalDir.path}/cmd_history.json');
-      expect(await cmdFile.exists(), isFalse);
+      expect(cmdFile.existsSync(), isFalse);
       expect((await service.getHistoryList()).valueOrNull, isEmpty);
 
       final r1 = (await service.recordRun(
@@ -164,7 +164,7 @@ void main() {
       )).valueOrNull;
       expect(r1?.id, 'cmd-1');
       expect(r1?.addedAtMs, 1999);
-      expect(await cmdFile.exists(), isTrue);
+      expect(cmdFile.existsSync(), isTrue);
 
       final r2 = (await service.recordOutput(
         success: false,

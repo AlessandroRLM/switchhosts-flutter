@@ -10,7 +10,7 @@ import 'remote_refresh_service.dart';
 
 const Duration kDefaultRefreshCheckInterval = Duration(seconds: 60);
 
-final RegExp _httpUrlPattern = RegExp(r'^https?://', caseSensitive: false);
+final RegExp _httpUrlPattern = RegExp('^https?://', caseSensitive: false);
 
 int _defaultNowMs() => DateTime.now().millisecondsSinceEpoch;
 

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:meta/meta.dart';
+
 import '../../domain/models/host_item.dart';
 import '../../domain/models/result.dart';
 import '../../domain/tree/hosts_tree_ops.dart';
@@ -17,6 +19,7 @@ const JsonEncoder _prettyJson = JsonEncoder.withIndent('  ');
 typedef RemoteTextFetcher =
     Future<Result<String, MigrateError>> Function(Uri uri);
 
+@immutable
 final class ImportSummary {
   const ImportSummary({
     required this.itemCount,

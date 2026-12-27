@@ -1,9 +1,12 @@
+import 'package:meta/meta.dart';
+
 sealed class HttpApiError {
   const HttpApiError();
 
   String get message;
 }
 
+@immutable
 final class HttpApiBindError extends HttpApiError {
   const HttpApiBindError({
     required this.host,

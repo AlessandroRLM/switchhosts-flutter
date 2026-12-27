@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:meta/meta.dart';
+
 import '../../domain/i18n/i18n.dart';
 import '../../domain/models/models.dart';
 import '../../domain/tree/hosts_tree_ops.dart';
@@ -8,6 +10,7 @@ sealed class SelectedTarget {
   const SelectedTarget();
 }
 
+@immutable
 final class SystemHostsTarget extends SelectedTarget {
   const SystemHostsTarget();
 
@@ -18,6 +21,7 @@ final class SystemHostsTarget extends SelectedTarget {
   int get hashCode => 0x535953;
 }
 
+@immutable
 final class HostItemTarget extends SelectedTarget {
   const HostItemTarget(this.id);
 
@@ -31,6 +35,7 @@ final class HostItemTarget extends SelectedTarget {
   int get hashCode => id.hashCode;
 }
 
+@immutable
 final class TrashcanEntryTarget extends SelectedTarget {
   const TrashcanEntryTarget(this.id);
 

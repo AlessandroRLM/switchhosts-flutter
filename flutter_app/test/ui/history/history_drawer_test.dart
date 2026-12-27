@@ -277,7 +277,7 @@ void main() {
       expect(find.byKey(Key('history_entry_${older.id.value}')), findsOneWidget);
 
       final remainingRes = await tester.runAsync(
-        () => harness.services.historyService.getHistoryList(),
+        harness.services.historyService.getHistoryList,
       );
       expect(remainingRes, isA<Ok<List<HostsHistoryEntry>, StorageError>>());
       if (remainingRes is Ok<List<HostsHistoryEntry>, StorageError>) {

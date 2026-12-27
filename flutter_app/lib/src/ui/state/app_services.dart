@@ -27,21 +27,7 @@ final class SwitchHostsServices {
     this.enableBackgroundScheduler = false,
   });
 
-  final StoragePaths paths;
-  final StorageRepository storage;
-  final ConfigService configService;
-  final HostsDataService hostsDataService;
-  final HostsHistoryService historyService;
-  final CommandHistoryService commandHistoryService;
-  final ImportExportService importExportService;
-  final HostsAggregator aggregator;
-  final SystemHostsService systemHostsService;
-  final RemoteRefreshService remoteRefreshService;
-  final String systemHostsPath;
-  final int httpApiPort;
-  final bool enableBackgroundScheduler;
-
-  static SwitchHostsServices forPaths(
+  factory SwitchHostsServices.forPaths(
     StoragePaths paths, {
     String? systemHostsPathOverride,
     PrivilegedHostsWriter? privilegedWriter,
@@ -106,7 +92,7 @@ final class SwitchHostsServices {
     );
   }
 
-  static SwitchHostsServices createDefault({
+  factory SwitchHostsServices.createDefault({
     Map<String, String>? environment,
   }) {
     final env = environment ?? Platform.environment;
@@ -122,4 +108,18 @@ final class SwitchHostsServices {
       enableBackgroundScheduler: true,
     );
   }
+
+  final StoragePaths paths;
+  final StorageRepository storage;
+  final ConfigService configService;
+  final HostsDataService hostsDataService;
+  final HostsHistoryService historyService;
+  final CommandHistoryService commandHistoryService;
+  final ImportExportService importExportService;
+  final HostsAggregator aggregator;
+  final SystemHostsService systemHostsService;
+  final RemoteRefreshService remoteRefreshService;
+  final String systemHostsPath;
+  final int httpApiPort;
+  final bool enableBackgroundScheduler;
 }

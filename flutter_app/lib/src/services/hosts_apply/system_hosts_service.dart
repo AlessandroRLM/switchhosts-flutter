@@ -1,5 +1,6 @@
-import 'dart:convert';
 import 'dart:io';
+
+import 'package:meta/meta.dart';
 
 import '../../data/config/config_service.dart';
 import '../../data/history/history_service.dart';
@@ -52,6 +53,7 @@ String makeAppendContent(String existingSystemHosts, String managedContent) {
   return '$prefix\n\n$kSwitchHostsContentStart\n\n$managedContent';
 }
 
+@immutable
 final class SystemHostsApplyResult {
   const SystemHostsApplyResult({
     required this.changed,
@@ -94,7 +96,7 @@ final class SystemHostsApplyResult {
 typedef DirectFileWriter = Future<void> Function(File target, String content);
 
 Future<void> _defaultDirectFileWriter(File target, String content) =>
-    target.writeAsString(content, encoding: utf8, flush: true);
+    target.writeAsString(content, flush: true);
 
 LineEnding _defaultPlatformLineEnding() => getLineEndingForPlatform(
   Platform.operatingSystem == 'windows' ? 'win32' : Platform.operatingSystem,
@@ -197,7 +199,6 @@ final class SystemHostsService {
           Ok<SystemHostsApplyResult, HostsApplyError>(
             SystemHostsApplyResult(
               changed: false,
-              usedElevation: false,
               commandResult: value,
             ),
           ),
@@ -295,7 +296,7 @@ final class SystemHostsService {
   _readExistingRaw(File file) async {
     final bool exists;
     try {
-      exists = await file.exists();
+      exists = file.existsSync();
     } on FileSystemException catch (e) {
       return Err<({bool exists, String content}), HostsApplyError>(
         HostsApplyIoError(path: file.path, message: _formatFsError(e)),
@@ -309,7 +310,7 @@ final class SystemHostsService {
     }
 
     try {
-      final content = await file.readAsString(encoding: utf8);
+      final content = await file.readAsString();
       return Ok<({bool exists, String content}), HostsApplyError>((
         exists: true,
         content: content,

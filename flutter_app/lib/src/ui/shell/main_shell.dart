@@ -137,8 +137,10 @@ final class _MainShellState extends State<MainShell> {
                                 if (slice.leftPanelVisible) ...[
                                   SizedBox(
                                     width: effectiveLeftWidth,
-                                    child: LeftPanel(
-                                      onEditHost: widget.onEditHost,
+                                    child: RepaintBoundary(
+                                      child: LeftPanel(
+                                        onEditHost: widget.onEditHost,
+                                      ),
                                     ),
                                   ),
                                   MouseRegion(
@@ -170,7 +172,9 @@ final class _MainShellState extends State<MainShell> {
                                   child: Stack(
                                     children: [
                                       Positioned.fill(
-                                        child: child ?? widget.editorPane,
+                                        child: RepaintBoundary(
+                                          child: child ?? widget.editorPane,
+                                        ),
                                       ),
                                       if (slice.trashcanDrawerOpen)
                                         Positioned(

@@ -1,5 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
+
+import 'package:meta/meta.dart';
 
 import '../../data/hosts/hosts_data_service.dart';
 import '../../data/storage/atomic_file.dart';
@@ -25,6 +28,7 @@ bool _listEquals<T>(List<T> a, List<T> b) {
   return true;
 }
 
+@immutable
 final class FindOptions {
   const FindOptions({
     this.isRegExp = false,
@@ -83,6 +87,7 @@ final class FindOptions {
       'FindOptions(isRegExp: $isRegExp, isIgnoreCase: $isIgnoreCase)';
 }
 
+@immutable
 final class FindHostMatch {
   FindHostMatch({
     required this.itemId,
@@ -129,6 +134,7 @@ final class FindHostMatch {
       'matches: ${positions.length})';
 }
 
+@immutable
 final class FindHistoryEntry {
   const FindHistoryEntry({
     required this.value,
@@ -168,6 +174,7 @@ final class FindHistoryEntry {
   String toString() => 'FindHistoryEntry(value: $value, options: $options)';
 }
 
+@immutable
 final class ReplaceHistoryEntry {
   const ReplaceHistoryEntry({required this.value});
 
@@ -271,7 +278,8 @@ final class FindReplaceService {
         tree = value;
     }
 
-    final results = <FindHostMatch>[];
+    final inputs = <_FindHostInput>[];
+    var totalChars = 0;
     for (final item in flattenHosts(tree)) {
       final bool isEditable;
       switch (item) {
@@ -292,21 +300,37 @@ final class FindReplaceService {
           content = value;
       }
 
-      final positions = findPositionsInContent(content, pattern);
-      if (positions.isEmpty) {
-        continue;
-      }
-
-      final splitters = splitContent(content, positions);
-      results.add(
-        FindHostMatch(
+      totalChars += content.length;
+      inputs.add(
+        (
           itemId: item.id,
           itemTitle: item.title ?? '',
           itemType: item.typeWireName,
           isEditable: isEditable,
-          positions: positions,
-          splitters: splitters,
+          content: content,
         ),
+      );
+    }
+
+    final isRegExp = options.isRegExp;
+    final isIgnoreCase = options.isIgnoreCase;
+    final List<FindHostMatch> results;
+    if (totalChars >= _kFindIsolateThresholdChars) {
+      results = await Isolate.run(
+        () => _runFindAcrossHosts(
+          inputs: inputs,
+          keyword: keyword,
+          isRegExp: isRegExp,
+          isIgnoreCase: isIgnoreCase,
+        ),
+      );
+    } else {
+      results = _runFindAcrossHosts(
+        inputs: inputs,
+        keyword: keyword,
+        isRegExp: isRegExp,
+        isIgnoreCase: isIgnoreCase,
+        compiledPattern: pattern,
       );
     }
 
@@ -332,9 +356,9 @@ final class FindReplaceService {
   }
 
   Future<List<FindHistoryEntry>> addFindHistory(FindHistoryEntry entry) async {
-    final history = <FindHistoryEntry>[...await getFindHistory()];
-    history.removeWhere((FindHistoryEntry item) => item.value == entry.value);
-    history.add(entry);
+    final history = <FindHistoryEntry>[...await getFindHistory()]
+      ..removeWhere((FindHistoryEntry item) => item.value == entry.value)
+      ..add(entry);
     if (history.length > maxHistoryLength) {
       history.removeRange(0, history.length - maxHistoryLength);
     }
@@ -366,9 +390,9 @@ final class FindReplaceService {
   }
 
   Future<List<ReplaceHistoryEntry>> addReplaceHistory(String value) async {
-    final history = <ReplaceHistoryEntry>[...await getReplaceHistory()];
-    history.removeWhere((ReplaceHistoryEntry item) => item.value == value);
-    history.add(ReplaceHistoryEntry(value: value));
+    final history = <ReplaceHistoryEntry>[...await getReplaceHistory()]
+      ..removeWhere((ReplaceHistoryEntry item) => item.value == value)
+      ..add(ReplaceHistoryEntry(value: value));
     if (history.length > maxHistoryLength) {
       history.removeRange(0, history.length - maxHistoryLength);
     }
@@ -408,4 +432,48 @@ final class FindReplaceService {
     }
     return decoded;
   }
+}
+
+const int _kFindIsolateThresholdChars = 65536;
+
+typedef _FindHostInput = ({
+  HostId itemId,
+  String itemTitle,
+  String itemType,
+  bool isEditable,
+  String content,
+});
+
+List<FindHostMatch> _runFindAcrossHosts({
+  required List<_FindHostInput> inputs,
+  required String keyword,
+  required bool isRegExp,
+  required bool isIgnoreCase,
+  RegExp? compiledPattern,
+}) {
+  final pattern =
+      compiledPattern ??
+      (isRegExp
+          ? RegExp(keyword, caseSensitive: !isIgnoreCase)
+          : RegExp(RegExp.escape(keyword), caseSensitive: !isIgnoreCase));
+
+  final results = <FindHostMatch>[];
+  for (final input in inputs) {
+    final positions = findPositionsInContent(input.content, pattern);
+    if (positions.isEmpty) {
+      continue;
+    }
+    final splitters = splitContent(input.content, positions);
+    results.add(
+      FindHostMatch(
+        itemId: input.itemId,
+        itemTitle: input.itemTitle,
+        itemType: input.itemType,
+        isEditable: input.isEditable,
+        positions: positions,
+        splitters: splitters,
+      ),
+    );
+  }
+  return results;
 }

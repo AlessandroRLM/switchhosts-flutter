@@ -1,3 +1,5 @@
+import 'package:meta/meta.dart';
+
 import '../models/host_item.dart';
 
 bool _nullableListEquals<T>(List<T?>? a, List<T?>? b) {
@@ -10,6 +12,7 @@ bool _nullableListEquals<T>(List<T?>? a, List<T?>? b) {
   return true;
 }
 
+@immutable
 final class TreeNode {
   TreeNode({
     required this.id,
@@ -415,10 +418,10 @@ List<HostItem> setOnStateOfItem(
         for (final sibling in updatedList)
           if (sibling.id == id)
             sibling
+          else if (multiChoseFolderSwitchAll)
+            switchFolderChild(sibling.withOn(false), false)
           else
-            multiChoseFolderSwitchAll
-                ? switchFolderChild(sibling.withOn(false), false)
-                : sibling.withOn(false),
+            sibling.withOn(false),
       ]);
     }
     return updatedList;
@@ -436,10 +439,10 @@ List<HostItem> setOnStateOfItem(
         for (final sibling in parent.children)
           if (sibling.id == id)
             sibling
+          else if (multiChoseFolderSwitchAll)
+            switchFolderChild(sibling.withOn(false), false)
           else
-            multiChoseFolderSwitchAll
-                ? switchFolderChild(sibling.withOn(false), false)
-                : sibling.withOn(false),
+            sibling.withOn(false),
       ];
       return _replaceItemInTree(
         updatedList,

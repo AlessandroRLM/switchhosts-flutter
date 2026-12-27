@@ -13,7 +13,7 @@ Future<Directory> _createTempDir(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -67,7 +67,7 @@ void main() {
       expect(resolveFindProxyDirective(const AppConfigs()), isNull);
       expect(
         resolveFindProxyDirective(
-          const AppConfigs(useProxy: true, proxyHost: '', proxyPort: 8080),
+          const AppConfigs(useProxy: true, proxyPort: 8080),
         ),
         isNull,
       );
@@ -76,7 +76,6 @@ void main() {
           const AppConfigs(
             useProxy: true,
             proxyHost: '127.0.0.1',
-            proxyPort: 0,
           ),
         ),
         isNull,
@@ -109,7 +108,7 @@ void main() {
         '2026-12-31 23:59:59',
       );
       expect(
-        formatRefreshTimestamp(DateTime(2026, 2, 9, 0, 0, 0)),
+        formatRefreshTimestamp(DateTime(2026, 2, 9)),
         '2026-02-09 00:00:00',
       );
     });

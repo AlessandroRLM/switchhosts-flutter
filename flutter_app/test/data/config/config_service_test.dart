@@ -9,7 +9,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -31,7 +31,7 @@ void main() {
 
       final withFallback = (await service.getAll(systemLocale: 'es')).valueOrNull;
       expect(withFallback?.locale, 'es');
-      expect(await paths.configFile.exists(), isFalse);
+      expect(paths.configFile.existsSync(), isFalse);
 
       final selected = (await service.getValue(
         (cfg) => cfg.locale,

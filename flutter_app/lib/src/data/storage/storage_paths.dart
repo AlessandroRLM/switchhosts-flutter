@@ -15,6 +15,22 @@ String joinStoragePath(String base, String segment) {
 }
 
 final class StoragePaths {
+  factory StoragePaths.under(Directory root) {
+    final rootPath = root.path;
+    final entriesDir = Directory(joinStoragePath(rootPath, 'entries'));
+    final internalDir = Directory(joinStoragePath(rootPath, 'internal'));
+    return StoragePaths._(
+      root: root,
+      manifestFile: File(joinStoragePath(rootPath, 'manifest.json')),
+      trashcanFile: File(joinStoragePath(rootPath, 'trashcan.json')),
+      entriesDir: entriesDir,
+      internalDir: internalDir,
+      configFile: File(joinStoragePath(internalDir.path, 'config.json')),
+      stateFile: File(joinStoragePath(internalDir.path, 'state.json')),
+      historiesDir: Directory(joinStoragePath(internalDir.path, 'histories')),
+    );
+  }
+
   const StoragePaths._({
     required this.root,
     required this.manifestFile,
@@ -34,22 +50,6 @@ final class StoragePaths {
   final File configFile;
   final File stateFile;
   final Directory historiesDir;
-
-  factory StoragePaths.under(Directory root) {
-    final rootPath = root.path;
-    final entriesDir = Directory(joinStoragePath(rootPath, 'entries'));
-    final internalDir = Directory(joinStoragePath(rootPath, 'internal'));
-    return StoragePaths._(
-      root: root,
-      manifestFile: File(joinStoragePath(rootPath, 'manifest.json')),
-      trashcanFile: File(joinStoragePath(rootPath, 'trashcan.json')),
-      entriesDir: entriesDir,
-      internalDir: internalDir,
-      configFile: File(joinStoragePath(internalDir.path, 'config.json')),
-      stateFile: File(joinStoragePath(internalDir.path, 'state.json')),
-      historiesDir: Directory(joinStoragePath(internalDir.path, 'histories')),
-    );
-  }
 
   static Result<StoragePaths, StorageError> resolveDefault({
     Map<String, String>? environment,
@@ -92,7 +92,7 @@ final class StoragePaths {
     var removed = 0;
     for (final dir in dirs) {
       try {
-        if (!await dir.exists()) continue;
+        if (!dir.existsSync()) continue;
         for (final entity in dir.listSync(followLinks: false)) {
           if (entity is File && entity.path.endsWith('.tmp')) {
             try {

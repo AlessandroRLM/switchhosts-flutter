@@ -16,7 +16,6 @@ Future<WriteMode?> showSetWriteModeDialog(
 }) {
   return showDialog<WriteMode>(
     context: context,
-    barrierDismissible: true,
     builder: (BuildContext dialogContext) {
       return SetWriteModeDialog(
         pendingToggleId: pendingToggleId,

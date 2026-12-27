@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:meta/meta.dart';
+
 import '../hosts_text/newlines.dart';
 
 final RegExp _hostsLinePattern = RegExp(
@@ -16,6 +18,7 @@ sealed class HostsLineToken {
   const HostsLineToken();
 }
 
+@immutable
 final class EmptyLineToken extends HostsLineToken {
   const EmptyLineToken();
 
@@ -26,6 +29,7 @@ final class EmptyLineToken extends HostsLineToken {
   int get hashCode => runtimeType.hashCode;
 }
 
+@immutable
 final class CommentLineToken extends HostsLineToken {
   const CommentLineToken(this.text);
 
@@ -40,6 +44,7 @@ final class CommentLineToken extends HostsLineToken {
   int get hashCode => Object.hash(runtimeType, text);
 }
 
+@immutable
 final class IpEntryLineToken extends HostsLineToken {
   const IpEntryLineToken({
     required this.indent,
@@ -63,6 +68,7 @@ final class IpEntryLineToken extends HostsLineToken {
   int get hashCode => Object.hash(runtimeType, indent, ip, rest);
 }
 
+@immutable
 final class ErrorLineToken extends HostsLineToken {
   const ErrorLineToken(this.text);
 
@@ -92,12 +98,26 @@ bool isValidHostsLine(String line) => _hostsLinePattern.hasMatch(line);
 
 /// Tokenizes a single hosts line into a structured [HostsLineToken].
 HostsLineToken tokenizeHostsLine(String line) {
-  if (line.isEmpty) {
+  final len = line.length;
+  if (len == 0) {
     return const EmptyLineToken();
   }
-  if (isHostsCommentLine(line)) {
+
+  var idx = 0;
+  while (idx < len) {
+    final cu = line.codeUnitAt(idx);
+    if (cu != 0x20 && cu != 0x09 && cu != 0x0D && cu != 0x0A && cu != 0x0B && cu != 0x0C) {
+      break;
+    }
+    idx += 1;
+  }
+  if (idx < len && line.codeUnitAt(idx) == 0x23 /* '#' */) {
     return CommentLineToken(line);
   }
+  if (idx == len) {
+    return ErrorLineToken(line);
+  }
+
   if (!isValidHostsLine(line)) {
     return ErrorLineToken(line);
   }
@@ -131,6 +151,7 @@ String highlightHostsText(String code) => normalizeLineEndings(code)
     .join('\n');
 
 /// Updated document content and cursor selection after a comment toggle.
+@immutable
 final class CommentToggleResult {
   const CommentToggleResult({
     required this.content,

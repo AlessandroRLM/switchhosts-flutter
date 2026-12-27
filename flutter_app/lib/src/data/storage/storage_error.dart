@@ -1,9 +1,12 @@
+import 'package:meta/meta.dart';
+
 sealed class StorageError {
   const StorageError();
 
   String get message;
 }
 
+@immutable
 final class StorageIoError extends StorageError {
   const StorageIoError({required this.path, required this.reason});
 
@@ -25,6 +28,7 @@ final class StorageIoError extends StorageError {
   String toString() => 'StorageIoError(path: $path, reason: $reason)';
 }
 
+@immutable
 final class StorageParseError extends StorageError {
   const StorageParseError({required this.path, required this.reason});
 
@@ -48,6 +52,7 @@ final class StorageParseError extends StorageError {
   String toString() => 'StorageParseError(path: $path, reason: $reason)';
 }
 
+@immutable
 final class StorageInvalidIdError extends StorageError {
   const StorageInvalidIdError({required this.id, required this.reason});
 
@@ -71,6 +76,7 @@ final class StorageInvalidIdError extends StorageError {
   String toString() => 'StorageInvalidIdError(id: $id, reason: $reason)';
 }
 
+@immutable
 final class StorageHomeDirNotFound extends StorageError {
   const StorageHomeDirNotFound();
 

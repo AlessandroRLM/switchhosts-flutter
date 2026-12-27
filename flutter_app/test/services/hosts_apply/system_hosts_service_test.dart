@@ -51,7 +51,7 @@ Future<Directory> _createTempRoot(String prefix) async {
   final dir = await Directory.systemTemp.createTemp(prefix);
   addTearDown(() async {
     try {
-      if (await dir.exists()) {
+      if (dir.existsSync()) {
         await dir.delete(recursive: true);
       }
     } on FileSystemException {
@@ -237,7 +237,6 @@ void main() {
     test('append mode preserves prefix and replaces managed section on re-apply', () async {
       final f = await _createFixture(
         'swh_sys_append_',
-        initialContent: '127.0.0.1 localhost\n',
       );
       expect(
         (await f.configService.update(

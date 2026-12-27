@@ -177,7 +177,7 @@ final class _ReadOnlyBanner extends StatelessWidget {
           },
         };
 
-        final HostId? remoteId = switch (info.selectedHostItem) {
+        final remoteId = switch (info.selectedHostItem) {
           final RemoteHostItem remote => remote.id,
           LocalHostItem() || GroupHostItem() || FolderHostItem() || null => null,
         };

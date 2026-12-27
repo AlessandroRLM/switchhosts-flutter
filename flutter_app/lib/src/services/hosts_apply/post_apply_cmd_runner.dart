@@ -25,13 +25,11 @@ final class SystemShellCommandExecutor implements ShellCommandExecutor {
         result = await Process.run(
           'cmd',
           <String>['/c', command],
-          runInShell: false,
         );
       } else {
         result = await Process.run(
           'sh',
           <String>['-c', command],
-          runInShell: false,
         );
       }
       return (
