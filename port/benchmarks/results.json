@@ -1,5 +1,5 @@
 {
-  "timestamp_utc": "2026-12-27T02:31:03Z",
+  "timestamp_utc": "2026-12-27T03:07:34Z",
   "host": {
     "os": "Linux x86_64",
     "kernel": "7.3.8-1-cachyos",
@@ -515,6 +515,134 @@
             "private_dirty_kb": 71528,
             "api_list_count": 20,
             "api_list_latency_ms": 14.51
+          }
+        ]
+      }
+    },
+    {
+      "key": "flutter-p2",
+      "label": "SwitchHosts Flutter Phase 2",
+      "runtime": "Flutter 3.50.4 / Dart 3.14.4 AOT (--release, idiomatic + optimized)",
+      "bundle": {
+        "uncompressed_bytes": 24481769,
+        "compressed_bytes": 10003442,
+        "core_binary_bytes": 5964760
+      },
+      "idle": {
+        "runs": 5,
+        "cold_boot_median_ms": 283.7,
+        "cold_boot_min_ms": 256.1,
+        "cold_boot_max_ms": 307.8,
+        "pss_median_kb": 179443,
+        "rss_median_kb": 204764,
+        "private_dirty_median_kb": 58340,
+        "process_count_median": 1,
+        "api_list_count": null,
+        "api_list_latency_median_ms": null,
+        "representative_processes": [
+          {
+            "pid": 51977,
+            "comm": "switchhosts_flu",
+            "pss_kb": 179443,
+            "rss_kb": 204764,
+            "private_dirty_kb": 58276
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 283.7,
+            "process_count": 1,
+            "pss_kb": 179443,
+            "rss_kb": 204764,
+            "private_dirty_kb": 58276,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 256.1,
+            "process_count": 1,
+            "pss_kb": 179204,
+            "rss_kb": 204588,
+            "private_dirty_kb": 58340,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 286.3,
+            "process_count": 1,
+            "pss_kb": 180567,
+            "rss_kb": 205972,
+            "private_dirty_kb": 59200,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 307.8,
+            "process_count": 1,
+            "pss_kb": 179155,
+            "rss_kb": 204500,
+            "private_dirty_kb": 58276,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 264.4,
+            "process_count": 1,
+            "pss_kb": 180443,
+            "rss_kb": 205884,
+            "private_dirty_kb": 59232,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          }
+        ]
+      },
+      "large_50k": {
+        "runs": 3,
+        "cold_boot_median_ms": 268.1,
+        "cold_boot_min_ms": 259.5,
+        "cold_boot_max_ms": 297.5,
+        "pss_median_kb": 189325,
+        "rss_median_kb": 214684,
+        "private_dirty_median_kb": 68128,
+        "process_count_median": 1,
+        "api_list_count": 20,
+        "api_list_latency_median_ms": 17.47,
+        "representative_processes": [
+          {
+            "pid": 52374,
+            "comm": "switchhosts_flu",
+            "pss_kb": 189325,
+            "rss_kb": 214684,
+            "private_dirty_kb": 68128
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 259.5,
+            "process_count": 1,
+            "pss_kb": 189172,
+            "rss_kb": 214524,
+            "private_dirty_kb": 68068,
+            "api_list_count": 20,
+            "api_list_latency_ms": 25.55
+          },
+          {
+            "cold_boot_ms": 297.5,
+            "process_count": 1,
+            "pss_kb": 190794,
+            "rss_kb": 216240,
+            "private_dirty_kb": 69760,
+            "api_list_count": 20,
+            "api_list_latency_ms": 17.47
+          },
+          {
+            "cold_boot_ms": 268.1,
+            "process_count": 1,
+            "pss_kb": 189325,
+            "rss_kb": 214684,
+            "private_dirty_kb": 68128,
+            "api_list_count": 20,
+            "api_list_latency_ms": 0.93
           }
         ]
       }
