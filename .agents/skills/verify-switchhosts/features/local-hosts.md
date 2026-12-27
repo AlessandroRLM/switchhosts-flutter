@@ -19,7 +19,7 @@ Local hosts lets a user create a local hosts entry, edit its rules in the editor
 
 Preconditions:
 
-- `W4-2`, `W4-3`, and `W4-4` are implemented in `flutter_app/`.
+- `W4-2`, `W4-3`, and `W4-4` are implemented at the repository root (`lib/`).
 - Isolated `SWITCHHOSTS_DATA_DIR` and `SWITCHHOSTS_SYSTEM_HOSTS_PATH` are initialized by `launch`.
 
 - **Create & edit entry.** Run `.agents/skills/verify-switchhosts/scripts/control-switchhosts.sh drive --run-id <id> --feature local-hosts`. Creates `Dev Local`, types `127.0.0.1 dev.local`, and toggles it on.

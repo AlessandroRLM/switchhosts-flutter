@@ -32,7 +32,7 @@ from typing import Callable
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 BENCH_DIR: Path = Path(__file__).resolve().parent
 FLUTTER_BUNDLE_DIR: Path = (
-    REPO_ROOT / "flutter_app" / "build" / "linux" / "x64" / "release" / "bundle"
+    REPO_ROOT / "build" / "linux" / "x64" / "release" / "bundle"
 )
 UPSTREAM_BINS_ROOT: Path = Path("/tmp/swh-bench-bins")
 HTTP_API_PORT: int = 50761

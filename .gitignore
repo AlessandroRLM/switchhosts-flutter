@@ -1,43 +1,33 @@
-.idea
-.claude/
-
-# dependencies
-node_modules
-npm-debug.log*
-yarn-error.log
-yarn.lock
-package-lock.json
-
-# production
-build
-build-tauri
-dist
-
-# misc
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
 .DS_Store
-
-# umi
-src/.umi
-src/.umi-production
-src/.umi-test
-src/renderer/.umi
-src/renderer/.umi-production
-src/renderer/.umi-test
-src/renderer/dist
+__pycache__/
+.claude/
+.env
 .env.local
 
-tmp
-test/tmp
-playwright-report
-test-results
-plan.md
+# IntelliJ / IDE
+*.iml
+*.ipr
+*.iws
+.idea/
 
-.env
-*.provisionprofile
+# Flutter / Dart / Pub
+**/doc/api/
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+.widget_preview/
 
-# Tauri
-src-tauri/target
-src-tauri/gen/schemas
+# Symbolication & obfuscation
+app.*.symbols
+app.*.map.json
 
-# Flutter port verification evidence (local proof runs)
+# Local desktop verification proof runs
 port/evidence/

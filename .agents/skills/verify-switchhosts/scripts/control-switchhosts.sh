@@ -3,7 +3,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../../.." && pwd)"
-FLUTTER_APP_DIR="${REPO_ROOT}/flutter_app"
+FLUTTER_APP_DIR="${REPO_ROOT}"
 FLUTTER_BIN="${FLUTTER_BIN:-/home/alopez/development/flutter/bin/flutter}"
 BUNDLE_DIR="${FLUTTER_APP_DIR}/build/linux/x64/release/bundle"
 APP_BIN="${BUNDLE_DIR}/switchhosts_flutter"

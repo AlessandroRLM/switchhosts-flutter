@@ -18,7 +18,7 @@ HTTP API and tray expose quick hosts listing and toggling without focusing the m
 
 Preconditions:
 
-- `W3-4` (HTTP API) and `W5-1` (Linux tray) are implemented in `flutter_app/`.
+- `W3-4` (HTTP API) and `W5-1` (Linux tray) are implemented at the repository root (`lib/`).
 - Isolated instance is launched with `http_api_on: true` and no other process bound to port `50761`.
 
 - **HTTP endpoints.** Query `curl -fsS http://127.0.0.1:50761/`, `/api/list`, and `/api/toggle?id=<id>`. Verify status `200`, response JSON, and updated `SWITCHHOSTS_SYSTEM_HOSTS_PATH`.

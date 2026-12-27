@@ -17,7 +17,7 @@ Groups and folders let a user organize hosts entries into nested folders with si
 
 Preconditions:
 
-- `W3-1`, `W4-2`, and `W4-4` are implemented in `flutter_app/`.
+- `W3-1`, `W4-2`, and `W4-4` are implemented at the repository root (`lib/`).
 - Isolated `SWITCHHOSTS_DATA_DIR` contains seeded local items, a single-choice folder, and a group.
 
 - **Toggle & verify.** Run `.agents/skills/verify-switchhosts/scripts/control-switchhosts.sh drive --run-id <id> --feature groups-and-folders`. Exercises single-choice mutual exclusion and group aggregation preview.

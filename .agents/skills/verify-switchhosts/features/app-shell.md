@@ -17,7 +17,7 @@ App shell launches the compiled SwitchHosts Linux desktop window cleanly from an
 
 Preconditions:
 
-- Release bundle exists at `flutter_app/build/linux/x64/release/bundle/switchhosts_flutter` (built automatically by `launch` if missing).
+- Release bundle exists at `build/linux/x64/release/bundle/switchhosts_flutter` (built automatically by `launch` if missing).
 - No active run shares the chosen `--run-id`.
 
 - **Launch isolated app.** Start the release binary. Run `.agents/skills/verify-switchhosts/scripts/control-switchhosts.sh launch --run-id <id>`. Prints `READY run_id=<id> pid=<pid> window=mapped`.

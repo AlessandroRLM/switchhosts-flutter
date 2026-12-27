@@ -9,7 +9,7 @@ metadata:
 
 # Verify SwitchHosts (Linux Desktop)
 
-Drives the compiled SwitchHosts Flutter Linux desktop app (`flutter_app/build/linux/x64/release/bundle/switchhosts_flutter`) and Flutter Linux `integration_test` journeys with isolated data directories and temp hosts files, capturing PNG screenshots, logs, and `/proc/<pid>/smaps_rollup` metrics.
+Drives the compiled SwitchHosts Flutter Linux desktop app (`build/linux/x64/release/bundle/switchhosts_flutter`) and Flutter Linux `integration_test` journeys with isolated data directories and temp hosts files, capturing PNG screenshots, logs, and `/proc/<pid>/smaps_rollup` metrics.
 
 ## Surface & Isolation
 
@@ -45,7 +45,7 @@ Read [features/README.md](features/README.md) and the matching feature file firs
 .agents/skills/verify-switchhosts/scripts/control-switchhosts.sh drive --run-id <id> --feature app-shell
 ```
 
-Prefer stable `Key(...)` and `Semantics` handles inside `flutter_app/integration_test/`. Never drive via raw screen coordinates.
+Prefer stable `Key(...)` and `Semantics` handles inside `integration_test/`. Never drive via raw screen coordinates.
 
 ## Evidence
 
