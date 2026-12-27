@@ -33,6 +33,7 @@ void main() {
       SwitchHostsApp(
         servicesOverride: services,
         windowServiceOverride: const NoopAppWindowService(),
+        trayServiceOverride: const NoopAppTrayService(),
       ),
     );
     for (var i = 0; i < 60; i++) {

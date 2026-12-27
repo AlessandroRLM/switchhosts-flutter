@@ -72,6 +72,7 @@ void main() {
         child: SwitchHostsApp(
           servicesOverride: services,
           windowServiceOverride: const NoopAppWindowService(),
+          trayServiceOverride: const NoopAppTrayService(),
         ),
       ),
     );

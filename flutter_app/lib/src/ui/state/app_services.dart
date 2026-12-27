@@ -5,6 +5,7 @@ import '../../data/history/history.dart';
 import '../../data/hosts/hosts.dart';
 import '../../data/migrate/migrate.dart';
 import '../../data/storage/storage.dart';
+import '../../domain/models/constants.dart';
 import '../../domain/models/result.dart';
 import '../../services/hosts_apply/hosts_apply.dart';
 import '../../services/remote/remote.dart';
@@ -21,6 +22,9 @@ final class SwitchHostsServices {
     required this.aggregator,
     required this.systemHostsService,
     required this.remoteRefreshService,
+    required this.systemHostsPath,
+    this.httpApiPort = kHttpApiPort,
+    this.enableBackgroundScheduler = false,
   });
 
   final StoragePaths paths;
@@ -33,6 +37,9 @@ final class SwitchHostsServices {
   final HostsAggregator aggregator;
   final SystemHostsService systemHostsService;
   final RemoteRefreshService remoteRefreshService;
+  final String systemHostsPath;
+  final int httpApiPort;
+  final bool enableBackgroundScheduler;
 
   static SwitchHostsServices forPaths(
     StoragePaths paths, {
@@ -40,6 +47,9 @@ final class SwitchHostsServices {
     PrivilegedHostsWriter? privilegedWriter,
     ShellCommandExecutor? shellExecutor,
     RemoteHostsFetcher? remoteFetcher,
+    RemoteTextFetcher? importUrlFetcher,
+    int httpApiPort = kHttpApiPort,
+    bool enableBackgroundScheduler = false,
     int Function()? nowMs,
     DateTime Function()? now,
   }) {
@@ -48,7 +58,10 @@ final class SwitchHostsServices {
     final hostsDataService = HostsDataService(storage, nowMs: nowMs);
     final historyService = HostsHistoryService(storage, nowMs: nowMs);
     final commandHistoryService = CommandHistoryService(paths, nowMs: nowMs);
-    final importExportService = ImportExportService(storage);
+    final importExportService = ImportExportService(
+      storage,
+      fetcher: importUrlFetcher,
+    );
     final aggregator = HostsAggregator(
       hostsData: hostsDataService,
       configService: configService,
@@ -58,6 +71,8 @@ final class SwitchHostsServices {
       commandHistoryService: commandHistoryService,
       executor: shellExecutor ?? const SystemShellCommandExecutor(),
     );
+    final resolvedHostsPath =
+        systemHostsPathOverride ?? resolveSystemHostsPath();
     final systemHostsService = SystemHostsService(
       configService: configService,
       historyService: historyService,
@@ -85,6 +100,9 @@ final class SwitchHostsServices {
       aggregator: aggregator,
       systemHostsService: systemHostsService,
       remoteRefreshService: remoteRefreshService,
+      systemHostsPath: resolvedHostsPath,
+      httpApiPort: httpApiPort,
+      enableBackgroundScheduler: enableBackgroundScheduler,
     );
   }
 
@@ -99,6 +117,9 @@ final class SwitchHostsServices {
         Directory('${Directory.systemTemp.path}/switchhosts_fallback'),
       ),
     };
-    return SwitchHostsServices.forPaths(paths);
+    return SwitchHostsServices.forPaths(
+      paths,
+      enableBackgroundScheduler: true,
+    );
   }
 }

@@ -24,6 +24,7 @@ final class MainShell extends StatefulWidget {
     this.onOpenFind,
     this.onOpenHistory,
     this.onOpenPreferences,
+    this.onOpenAbout,
     super.key,
   });
 
@@ -33,6 +34,7 @@ final class MainShell extends StatefulWidget {
   final VoidCallback? onOpenFind;
   final VoidCallback? onOpenHistory;
   final VoidCallback? onOpenPreferences;
+  final VoidCallback? onOpenAbout;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -89,6 +91,7 @@ final class _MainShellState extends State<MainShell> {
             onOpenFind: widget.onOpenFind,
             onOpenHistory: widget.onOpenHistory,
             onOpenPreferences: widget.onOpenPreferences,
+            onOpenAbout: widget.onOpenAbout,
           ),
           Expanded(
             child: SwitchHostsSelector<_ShellLayoutSlice>(

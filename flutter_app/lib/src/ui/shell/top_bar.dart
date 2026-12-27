@@ -31,6 +31,7 @@ final class TopBar extends StatelessWidget {
     this.onOpenFind,
     this.onOpenHistory,
     this.onOpenPreferences,
+    this.onOpenAbout,
     super.key,
   });
 
@@ -38,6 +39,7 @@ final class TopBar extends StatelessWidget {
   final VoidCallback? onOpenFind;
   final VoidCallback? onOpenHistory;
   final VoidCallback? onOpenPreferences;
+  final VoidCallback? onOpenAbout;
 
   Future<void> _handleAddHost(BuildContext context) async {
     final customAdd = onAddHost;
@@ -72,6 +74,7 @@ final class TopBar extends StatelessWidget {
     final findCallback = onOpenFind;
     final historyCallback = onOpenHistory;
     final preferencesCallback = onOpenPreferences;
+    final aboutCallback = onOpenAbout;
 
     return SwitchHostsSelector<_TopBarSlice>(
       selector: (SwitchHostsState s) => (
@@ -258,6 +261,14 @@ final class TopBar extends StatelessWidget {
                       tooltip: 'Preferences',
                       color: colors.fontColor,
                       onPressed: preferencesCallback,
+                    ),
+                  if (aboutCallback != null)
+                    _TopBarIconButton(
+                      key: const Key('topbar_about_button'),
+                      icon: Icons.info_outline,
+                      tooltip: 'About',
+                      color: colors.fontColor,
+                      onPressed: aboutCallback,
                     ),
                 ],
               ),

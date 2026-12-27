@@ -1,25 +1,40 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
 import '../../data/config/config.dart';
+import '../../data/history/history.dart';
 import '../../data/hosts/hosts.dart';
+import '../../data/migrate/migrate.dart';
 import '../../data/storage/storage.dart';
 import '../../domain/hosts_text/newlines.dart';
 import '../../domain/i18n/i18n.dart';
 import '../../domain/models/models.dart';
 import '../../domain/tree/hosts_tree_ops.dart';
 import '../../services/hosts_apply/hosts_apply.dart';
+import '../../services/http_api/http_api.dart';
 import '../../services/remote/remote.dart';
+import '../shell/app_tray_service.dart';
+import '../shell/app_window_service.dart';
 import 'app_services.dart';
 import 'switch_hosts_state.dart';
 
 final class SwitchHostsController extends ChangeNotifier {
-  SwitchHostsController({SwitchHostsServices? services})
-    : _services = services ?? SwitchHostsServices.createDefault();
+  SwitchHostsController({
+    SwitchHostsServices? services,
+    AppTrayService? trayService,
+    AppWindowService? windowService,
+  }) : _services = services ?? SwitchHostsServices.createDefault(),
+       _trayService = trayService ?? const NoopAppTrayService(),
+       _windowService = windowService ?? const NoopAppWindowService();
 
   final SwitchHostsServices _services;
+  final AppTrayService _trayService;
+  final AppWindowService _windowService;
   SwitchHostsState _state = SwitchHostsState();
+  HttpApiServer? _httpApiServer;
+  RefreshScheduler? _refreshScheduler;
   int _idCounter = 0;
   bool _disposed = false;
   Future<void> _configWriteQueue = Future<void>.value();
@@ -29,6 +44,19 @@ final class SwitchHostsController extends ChangeNotifier {
   StoragePaths get storagePaths => _services.paths;
 
   HostsDataService get hostsDataService => _services.hostsDataService;
+
+  HostsHistoryService get historyService => _services.historyService;
+
+  CommandHistoryService get commandHistoryService =>
+      _services.commandHistoryService;
+
+  ImportExportService get importExportService => _services.importExportService;
+
+  String get systemHostsPath => _services.systemHostsPath;
+
+  bool get isHttpApiRunning => _httpApiServer?.isRunning ?? false;
+
+  int? get httpApiBoundPort => _httpApiServer?.boundPort;
 
   HostId generateHostId(String prefix) {
     _idCounter += 1;
@@ -43,24 +71,41 @@ final class SwitchHostsController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _enqueueConfigUpdate(
+  Future<Result<ConfigUpdateResult, StorageError>> _enqueueConfigUpdate(
     AppConfigs Function(AppConfigs current) transform, {
     bool syncConfigState = false,
   }) {
+    final completer = Completer<Result<ConfigUpdateResult, StorageError>>();
     final nextFuture = _configWriteQueue.then((_) async {
       final updatedRes = await _services.configService.update(transform);
       if (syncConfigState && updatedRes is Ok<ConfigUpdateResult, StorageError>) {
-        _emit(_state.copyWith(configs: updatedRes.value.config));
+        final updatedConfig = updatedRes.value.config;
+        final locale = resolveLocale(updatedConfig.locale);
+        _emit(
+          _state.copyWith(
+            configs: updatedConfig,
+            i18n: SwitchHostsI18n(locale),
+          ),
+        );
       }
+      completer.complete(updatedRes);
     });
     _configWriteQueue = nextFuture.catchError((Object _) {});
-    return nextFuture;
+    return completer.future;
   }
 
   Future<void> initialize() async {
     _emit(_state.copyWith(loading: true, clearErrorMessage: true));
     await _services.paths.ensureDirs();
     await _services.paths.cleanupTmpFiles();
+
+    // First-run legacy v4.3.0 PotDb import when no JSON manifest exists yet.
+    if (!_services.paths.manifestFile.existsSync()) {
+      final legacyLayout = PotDbLayout.at(_services.paths.root);
+      if (await legacyLayout.hasLegacyData()) {
+        await migrateFromPotDb(legacyLayout, _services.storage);
+      }
+    }
 
     final configsResult = await _services.configService.getAll();
     final configs = switch (configsResult) {
@@ -105,6 +150,78 @@ final class SwitchHostsController extends ChangeNotifier {
         errorMessage: loadError,
       ),
     );
+
+    _trayService.setActionHandler(_handleTrayAction);
+    await _syncTray();
+
+    if (configs.httpApiOn) {
+      await _syncHttpApiServer(configs);
+    }
+
+    if (_services.enableBackgroundScheduler && !_disposed) {
+      _refreshScheduler?.dispose();
+      _refreshScheduler = RefreshScheduler(
+        refreshService: _services.remoteRefreshService,
+        hostsService: _services.hostsDataService,
+        onCycleCompleted: () {
+          unawaited(_reloadTreeAndTrashcan());
+        },
+      )..start();
+    }
+  }
+
+  void _handleTrayAction(String actionId) {
+    if (_disposed) return;
+    if (actionId == kTrayActionShowMainWindow) {
+      unawaited(_windowService.show());
+      unawaited(_windowService.focus());
+      return;
+    }
+    if (actionId == kTrayActionQuit) {
+      unawaited(_windowService.quit());
+      return;
+    }
+    if (actionId.startsWith(kTrayHostTogglePrefix)) {
+      final rawId = actionId.substring(kTrayHostTogglePrefix.length);
+      if (rawId.isEmpty) return;
+      final id = HostId(rawId);
+      final existing = findItemById(_state.hostsList, id);
+      if (existing == null) return;
+      unawaited(toggleHost(id, !(existing.on ?? false)));
+    }
+  }
+
+  Future<void> _syncTray() async {
+    if (_disposed) return;
+    final menuItems = buildTrayMenuItems(
+      hostsList: _state.hostsList,
+      i18n: _state.i18n,
+    );
+    final title = computeTrayTitle(
+      hostsList: _state.hostsList,
+      showTitleOnTray: _state.configs.showTitleOnTray,
+    );
+    await _trayService.syncMenu(menuItems);
+    await _trayService.setTitle(title);
+  }
+
+  Future<void> _syncHttpApiServer(AppConfigs configs) async {
+    if (_disposed) return;
+    if (!configs.httpApiOn) {
+      await _httpApiServer?.stop();
+      return;
+    }
+    _httpApiServer ??= HttpApiServer(
+      hostsService: _services.hostsDataService,
+      onToggle: (HostId id, bool targetOn) => toggleHost(id, targetOn),
+    );
+    final startRes = await _httpApiServer?.start(
+      onlyLocal: configs.httpApiOnlyLocal,
+      port: _services.httpApiPort,
+    );
+    if (startRes case Err<int, HttpApiError>(:final error)) {
+      _emit(_state.copyWith(errorMessage: error.message));
+    }
   }
 
   Future<void> selectSystemHosts() async {
@@ -246,6 +363,7 @@ final class SwitchHostsController extends ChangeNotifier {
     }
 
     _emit(_state.copyWith(hostsList: updatedList, clearErrorMessage: true));
+    await _syncTray();
 
     if (_state.selectedTarget == HostItemTarget(updated.id)) {
       await selectHost(updated.id);
@@ -286,6 +404,7 @@ final class SwitchHostsController extends ChangeNotifier {
     }
 
     _emit(_state.copyWith(hostsList: updatedList, clearErrorMessage: true));
+    await _syncTray();
     await _applyCurrentList(updatedList);
   }
 
@@ -313,6 +432,7 @@ final class SwitchHostsController extends ChangeNotifier {
     }
 
     _emit(_state.copyWith(hostsList: updatedList, clearErrorMessage: true));
+    await _syncTray();
     if (selectAfterCreate) {
       await selectHost(item.id);
     }
@@ -326,6 +446,7 @@ final class SwitchHostsController extends ChangeNotifier {
       return;
     }
     _emit(_state.copyWith(hostsList: updatedList, clearErrorMessage: true));
+    await _syncTray();
   }
 
   Future<void> toggleFolderOpen(HostId id) async {
@@ -451,20 +572,94 @@ final class SwitchHostsController extends ChangeNotifier {
     _emit(_state.copyWith(trashcanDrawerOpen: open));
   }
 
-  Future<void> setTheme(AppThemeMode mode) async {
-    _emit(_state.copyWith(configs: _state.configs.copyWith(theme: mode)));
-    await _enqueueConfigUpdate(
-      (AppConfigs c) => c.copyWith(theme: mode),
-      syncConfigState: true,
+  Future<void> setTheme(AppThemeMode mode) =>
+      updateConfigs((AppConfigs c) => c.copyWith(theme: mode));
+
+  Future<void> setWriteMode(WriteMode mode) =>
+      updateConfigs((AppConfigs c) => c.copyWith(writeMode: mode));
+
+  Future<bool> updateConfigs(
+    AppConfigs Function(AppConfigs current) transform,
+  ) async {
+    final previous = _state.configs;
+    final optimistic = transform(previous);
+    final optimisticLocale = resolveLocale(optimistic.locale);
+    _emit(
+      _state.copyWith(
+        configs: optimistic,
+        i18n: SwitchHostsI18n(optimisticLocale),
+        clearErrorMessage: true,
+      ),
     );
+
+    final res = await _enqueueConfigUpdate(transform, syncConfigState: true);
+    switch (res) {
+      case Err<ConfigUpdateResult, StorageError>(:final error):
+        _emit(_state.copyWith(errorMessage: error.message));
+        return false;
+      case Ok<ConfigUpdateResult, StorageError>(:final value):
+        final changes = value.changes;
+        if (changes.localeChanged || changes.trayTitleChanged) {
+          await _syncTray();
+        }
+        if (changes.httpApiChanged) {
+          await _syncHttpApiServer(value.config);
+        }
+        if (previous.removeDuplicateRecords !=
+            value.config.removeDuplicateRecords) {
+          await _applyCurrentList(_state.hostsList);
+        }
+        return true;
+    }
   }
 
-  Future<void> setWriteMode(WriteMode mode) async {
-    _emit(_state.copyWith(configs: _state.configs.copyWith(writeMode: mode)));
-    await _enqueueConfigUpdate(
-      (AppConfigs c) => c.copyWith(writeMode: mode),
-      syncConfigState: true,
+  Future<bool> applyHistorySnapshot(HostsHistoryEntry entry) async {
+    _emit(_state.copyWith(applying: true, clearErrorMessage: true));
+    final applyRes = await _services.systemHostsService.applySystemHosts(
+      entry.content,
     );
+    switch (applyRes) {
+      case Err<SystemHostsApplyResult, HostsApplyError>(:final error):
+        _emit(_state.copyWith(applying: false, errorMessage: error.message));
+        return false;
+      case Ok<SystemHostsApplyResult, HostsApplyError>(:final value):
+        _emit(_state.copyWith(applying: false, statusMessage: 'Hosts applied'));
+        if (_state.selectedTarget is SystemHostsTarget &&
+            value.newContent != null) {
+          _emit(
+            _state.copyWith(
+              editorContent: value.newContent,
+              editorRevision: _state.editorRevision + 1,
+            ),
+          );
+        }
+        return true;
+    }
+  }
+
+  Future<Result<void, MigrateError>> exportBackupToFile(File destination) =>
+      _services.importExportService.exportToFile(destination);
+
+  Future<Result<ImportSummary, MigrateError>> importBackupFromFile(
+    File source,
+  ) async {
+    final res = await _services.importExportService.importFromFile(source);
+    if (res is Ok<ImportSummary, MigrateError>) {
+      await _reloadTreeAndTrashcan();
+      await selectSystemHosts();
+    }
+    return res;
+  }
+
+  Future<Result<ImportSummary, MigrateError>> importBackupFromUrl(
+    Uri url,
+  ) async {
+    final res = await _services.importExportService.importFromUrl(url);
+    if (res is Ok<ImportSummary, MigrateError>) {
+      await _reloadTreeAndTrashcan();
+      await selectSystemHosts();
+    }
+    return res;
   }
 
   Future<void> _reloadTreeAndTrashcan() async {
@@ -482,6 +677,7 @@ final class SwitchHostsController extends ChangeNotifier {
         },
       ),
     );
+    await _syncTray();
   }
 
   Future<void> _applyCurrentList(List<HostItem> list) async {
@@ -532,6 +728,9 @@ final class SwitchHostsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _refreshScheduler?.dispose();
+    unawaited(_httpApiServer?.stop());
+    unawaited(_trayService.dispose());
     super.dispose();
   }
 }

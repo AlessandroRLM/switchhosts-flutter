@@ -66,9 +66,9 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 
 | Unit | Scope | `v4.3.0` Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W5-1` | Linux system tray (native GTK `libayatana-appindicator3` `FlMethodChannel` service), menu/mini-window toggle, `hide_at_launch`, tray title | `src/main/ui/tray/*`, `src/renderer/pages/tray.tsx` | `verify-switchhosts` live tray + window toggle check | `open` |
-| `W5-2` | Preferences tabs (`General`, `Commands`, `Proxy`, `Advanced`), History drawer, About & Update check | `src/renderer/components/Pref/`, `History.tsx`, `About/`, `UpdateDialog.tsx` | Widget tests + `verify-switchhosts` | `open` |
-| `W5-3` | End-to-end Phase 1 parity sweep across every mapped feature in `verify-switchhosts` | All `v4.3.0` features | 100% `cases.jsonl` + 100% `verify-switchhosts/features/` green | `open` |
+| `W5-1` | Linux system tray (native GTK `libayatana-appindicator3` `FlMethodChannel` service), menu/mini-window toggle, `hide_at_launch`, tray title | `src/main/ui/tray/*`, `src/renderer/pages/tray.tsx` | `verify-switchhosts` live tray + window toggle check | `done` (native `libayatana-appindicator3` `switchhosts/tray` channel + `MethodChannelAppTrayService` + `app_tray_service_test` pass, `--release` compiles cleanly) |
+| `W5-2` | Preferences tabs (`General`, `Commands`, `Proxy`, `Advanced`), History drawer, About & Update check | `src/renderer/components/Pref/`, `History.tsx`, `About/`, `UpdateDialog.tsx` | Widget tests + `verify-switchhosts` | `done` (`PreferencesDialog` 4 tabs + backup import/export, `HistoryDrawerDialog`, `SwitchHostsAboutDialog`, `263/263` 2x randomized tests pass) |
+| `W5-3` | End-to-end Phase 1 parity sweep across every mapped feature in `verify-switchhosts` | All `v4.3.0` features | 100% `cases.jsonl` + 100% `verify-switchhosts/features/` green | `done` (`w5-phase1-sweep`: `flutter analyze` 0 issues, 0 escapes, `263/263` tests, 4/4 live journeys `app-shell`/`local-hosts`/`groups-and-folders`/`http-api-and-tray` visually verified, `24.7 MB` bundle) |
 
 ## Wave 6 — 4-Way Benchmark & Phase 2 Flutter Optimization
 

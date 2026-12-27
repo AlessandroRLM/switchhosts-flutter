@@ -1,6 +1,7 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
+#include <libayatana-appindicator/app-indicator.h>
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -9,6 +10,10 @@ struct _MyApplication {
   char** dart_entrypoint_arguments;
   GtkWindow* main_window;
   FlMethodChannel* window_channel;
+  FlMethodChannel* tray_channel;
+  AppIndicator* tray_indicator;
+  GtkWidget* tray_menu;
+  bool tray_menu_updating;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -52,6 +57,122 @@ static const char* get_string_arg(FlValue* args, const char* key) {
   return nullptr;
 }
 
+static void on_tray_menu_item_activate(GtkMenuItem* menu_item,
+                                       gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  if (self->tray_menu_updating || self->tray_channel == nullptr) {
+    return;
+  }
+  const char* item_id = static_cast<const char*>(
+      g_object_get_data(G_OBJECT(menu_item), "swh-tray-id"));
+  if (item_id == nullptr) {
+    return;
+  }
+  g_autoptr(FlValue) args = fl_value_new_map();
+  fl_value_set_string_take(args, "id", fl_value_new_string(item_id));
+  fl_method_channel_invoke_method(self->tray_channel, "onMenuItemClick", args,
+                                  nullptr, nullptr, nullptr);
+}
+
+G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+static void ensure_tray_indicator(MyApplication* self) {
+  if (self->tray_indicator != nullptr) {
+    return;
+  }
+  self->tray_indicator = app_indicator_new(
+      "switchhosts-flutter", "network-workgroup",
+      APP_INDICATOR_CATEGORY_APPLICATION_STATUS);
+  app_indicator_set_title(self->tray_indicator, "SwitchHosts");
+  app_indicator_set_status(self->tray_indicator, APP_INDICATOR_STATUS_ACTIVE);
+}
+
+static void tray_method_call_cb(FlMethodChannel* channel,
+                                FlMethodCall* method_call,
+                                gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gchar* method = fl_method_call_get_name(method_call);
+  FlValue* args = fl_method_call_get_args(method_call);
+
+  g_autoptr(FlMethodResponse) response = nullptr;
+
+  if (g_strcmp0(method, "setTitle") == 0) {
+    ensure_tray_indicator(self);
+    const char* title = get_string_arg(args, "title");
+    app_indicator_set_label(self->tray_indicator, title != nullptr ? title : "",
+                            "");
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "setMenu") == 0) {
+    ensure_tray_indicator(self);
+    FlValue* items =
+        (args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_MAP)
+            ? fl_value_lookup_string(args, "items")
+            : nullptr;
+
+    GtkWidget* menu = gtk_menu_new();
+    self->tray_menu_updating = true;
+
+    if (items != nullptr && fl_value_get_type(items) == FL_VALUE_TYPE_LIST) {
+      const size_t count = fl_value_get_length(items);
+      for (size_t i = 0; i < count; ++i) {
+        FlValue* entry = fl_value_get_list_value(items, i);
+        if (entry == nullptr || fl_value_get_type(entry) != FL_VALUE_TYPE_MAP) {
+          continue;
+        }
+        const char* type = get_string_arg(entry, "type");
+        const char* id = get_string_arg(entry, "id");
+        const char* label = get_string_arg(entry, "label");
+        const bool checked = get_bool_arg(entry, "checked", false);
+        const bool enabled = get_bool_arg(entry, "enabled", true);
+
+        GtkWidget* menu_item = nullptr;
+        if (type != nullptr && g_strcmp0(type, "separator") == 0) {
+          menu_item = gtk_separator_menu_item_new();
+        } else if (type != nullptr && g_strcmp0(type, "checkbox") == 0) {
+          menu_item =
+              gtk_check_menu_item_new_with_label(label != nullptr ? label : "");
+          gtk_check_menu_item_set_active(GTK_CHECK_MENU_ITEM(menu_item),
+                                         checked ? TRUE : FALSE);
+        } else {
+          menu_item =
+              gtk_menu_item_new_with_label(label != nullptr ? label : "");
+        }
+
+        gtk_widget_set_sensitive(menu_item, enabled ? TRUE : FALSE);
+        if (id != nullptr &&
+            !(type != nullptr && g_strcmp0(type, "separator") == 0)) {
+          g_object_set_data_full(G_OBJECT(menu_item), "swh-tray-id",
+                                 g_strdup(id), g_free);
+          g_signal_connect(menu_item, "activate",
+                           G_CALLBACK(on_tray_menu_item_activate), self);
+        }
+        gtk_menu_shell_append(GTK_MENU_SHELL(menu), menu_item);
+      }
+    }
+
+    self->tray_menu_updating = false;
+    gtk_widget_show_all(menu);
+    app_indicator_set_menu(self->tray_indicator, GTK_MENU(menu));
+    if (self->tray_menu != nullptr) {
+      g_object_unref(self->tray_menu);
+    }
+    self->tray_menu = GTK_WIDGET(g_object_ref_sink(menu));
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "setVisible") == 0) {
+    if (self->tray_indicator != nullptr) {
+      const bool visible = get_bool_arg(args, "visible", true);
+      app_indicator_set_status(self->tray_indicator,
+                               visible ? APP_INDICATOR_STATUS_ACTIVE
+                                       : APP_INDICATOR_STATUS_PASSIVE);
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+
+  fl_method_call_respond(method_call, response, nullptr);
+}
+G_GNUC_END_IGNORE_DEPRECATIONS
+
 static void window_method_call_cb(FlMethodChannel* channel,
                                   FlMethodCall* method_call,
                                   gpointer user_data) {
@@ -61,6 +182,13 @@ static void window_method_call_cb(FlMethodChannel* channel,
   FlValue* args = fl_method_call_get_args(method_call);
 
   g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(method, "quit") == 0) {
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+    fl_method_call_respond(method_call, response, nullptr);
+    g_application_quit(G_APPLICATION(self));
+    return;
+  }
+
   if (window == nullptr) {
     response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
     fl_method_call_respond(method_call, response, nullptr);
@@ -145,12 +273,21 @@ static void my_application_activate(GApplication* application) {
 
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  FlBinaryMessenger* messenger =
+      fl_engine_get_binary_messenger(fl_view_get_engine(view));
   g_autoptr(FlStandardMethodCodec) codec = fl_standard_method_codec_new();
-  self->window_channel = fl_method_channel_new(
-      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
-      "switchhosts/window", FL_METHOD_CODEC(codec));
+
+  self->window_channel =
+      fl_method_channel_new(messenger, "switchhosts/window",
+                            FL_METHOD_CODEC(codec));
   fl_method_channel_set_method_call_handler(
       self->window_channel, window_method_call_cb, self, nullptr);
+
+  self->tray_channel =
+      fl_method_channel_new(messenger, "switchhosts/tray",
+                            FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(
+      self->tray_channel, tray_method_call_cb, self, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -189,6 +326,9 @@ static void my_application_shutdown(GApplication* application) {
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_object(&self->window_channel);
+  g_clear_object(&self->tray_channel);
+  g_clear_object(&self->tray_menu);
+  g_clear_object(&self->tray_indicator);
   self->main_window = nullptr;
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
@@ -206,6 +346,10 @@ static void my_application_class_init(MyApplicationClass* klass) {
 static void my_application_init(MyApplication* self) {
   self->main_window = nullptr;
   self->window_channel = nullptr;
+  self->tray_channel = nullptr;
+  self->tray_indicator = nullptr;
+  self->tray_menu = nullptr;
+  self->tray_menu_updating = false;
 }
 
 MyApplication* my_application_new() {

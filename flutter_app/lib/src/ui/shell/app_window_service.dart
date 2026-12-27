@@ -16,6 +16,8 @@ abstract interface class AppWindowService {
   Future<void> hide();
 
   Future<void> focus();
+
+  Future<void> quit();
 }
 
 final class MethodChannelAppWindowService implements AppWindowService {
@@ -69,6 +71,9 @@ final class MethodChannelAppWindowService implements AppWindowService {
 
   @override
   Future<void> focus() => _invoke('focus');
+
+  @override
+  Future<void> quit() => _invoke('quit');
 }
 
 final class NoopAppWindowService implements AppWindowService {
@@ -93,4 +98,7 @@ final class NoopAppWindowService implements AppWindowService {
 
   @override
   Future<void> focus() async {}
+
+  @override
+  Future<void> quit() async {}
 }

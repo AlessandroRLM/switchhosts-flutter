@@ -225,6 +225,9 @@ cmd_drive() {
     groups-and-folders)
       test_file="integration_test/verify_groups_and_find_test.dart"
       ;;
+    http-api-and-tray)
+      test_file="integration_test/verify_http_api_and_prefs_test.dart"
+      ;;
     *)
       echo "Unknown or unimplemented feature journey: ${FEATURE}" >&2
       exit 1
