@@ -363,7 +363,7 @@ final class JsonStorageRepository implements StorageRepository {
 
     final files = <File>[];
     try {
-      await for (final entity in dir.list(followLinks: false)) {
+      for (final entity in dir.listSync(followLinks: false)) {
         if (entity is File && entity.path.endsWith('.json')) {
           files.add(entity);
         }

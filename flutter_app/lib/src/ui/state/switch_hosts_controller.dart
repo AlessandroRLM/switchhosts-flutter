@@ -26,6 +26,17 @@ final class SwitchHostsController extends ChangeNotifier {
 
   SwitchHostsState get state => _state;
 
+  StoragePaths get storagePaths => _services.paths;
+
+  HostsDataService get hostsDataService => _services.hostsDataService;
+
+  HostId generateHostId(String prefix) {
+    _idCounter += 1;
+    return HostId(
+      '${prefix}_${DateTime.now().microsecondsSinceEpoch}_$_idCounter',
+    );
+  }
+
   void _emit(SwitchHostsState next) {
     if (_disposed) return;
     _state = next;
@@ -180,6 +191,83 @@ final class SwitchHostsController extends ChangeNotifier {
     if (_isAffectingActiveHosts(target.id)) {
       await _applyCurrentList(_state.hostsList);
     }
+  }
+
+  Future<bool> updateHostContent(HostId id, String rawContent) async {
+    final item = findItemById(_state.hostsList, id);
+    if (item is! LocalHostItem) return false;
+
+    final normalized = normalizeLineEndings(rawContent);
+    final saveRes = await _services.hostsDataService.setContent(id, normalized);
+    if (saveRes is Err<void, StorageError>) {
+      _emit(_state.copyWith(errorMessage: saveRes.error.message));
+      return false;
+    }
+
+    if (_state.selectedTarget == HostItemTarget(id)) {
+      _emit(
+        _state.copyWith(
+          editorContent: normalized,
+          editorRevision: _state.editorRevision + 1,
+          clearErrorMessage: true,
+        ),
+      );
+    } else {
+      _emit(_state.copyWith(clearErrorMessage: true));
+      final currentTarget = _state.selectedTarget;
+      if (currentTarget is HostItemTarget) {
+        final selectedItem = findItemById(_state.hostsList, currentTarget.id);
+        final shouldRefreshSelected = switch (selectedItem) {
+          GroupHostItem(:final include) => include.contains(id),
+          FolderHostItem(:final children) => findItemById(children, id) != null,
+          LocalHostItem() || RemoteHostItem() || null => false,
+        };
+        if (shouldRefreshSelected) {
+          await selectHost(currentTarget.id);
+        }
+      }
+    }
+
+    if (_isAffectingActiveHosts(id)) {
+      await _applyCurrentList(_state.hostsList);
+    }
+    return true;
+  }
+
+  Future<bool> updateHostItem(HostItem updated) async {
+    final existing = findItemById(_state.hostsList, updated.id);
+    if (existing == null) return false;
+
+    final updatedList = _replaceItemInTree(_state.hostsList, updated);
+    final setRes = await _services.hostsDataService.setList(updatedList);
+    if (setRes is Err<void, StorageError>) {
+      _emit(_state.copyWith(errorMessage: setRes.error.message));
+      return false;
+    }
+
+    _emit(_state.copyWith(hostsList: updatedList, clearErrorMessage: true));
+
+    if (_state.selectedTarget == HostItemTarget(updated.id)) {
+      await selectHost(updated.id);
+    }
+    if ((existing.on ?? false) || (updated.on ?? false)) {
+      await _applyCurrentList(_state.hostsList);
+    }
+    return true;
+  }
+
+  List<HostItem> _replaceItemInTree(List<HostItem> list, HostItem replacement) {
+    return List<HostItem>.unmodifiable(<HostItem>[
+      for (final item in list)
+        if (item.id == replacement.id)
+          replacement
+        else if (item is FolderHostItem)
+          item.copyWith(
+            children: _replaceItemInTree(item.children, replacement),
+          )
+        else
+          item,
+    ]);
   }
 
   Future<void> toggleHost(HostId id, bool targetOn) async {
@@ -381,6 +469,14 @@ final class SwitchHostsController extends ChangeNotifier {
     _emit(_state.copyWith(configs: _state.configs.copyWith(theme: mode)));
     await _enqueueConfigUpdate(
       (AppConfigs c) => c.copyWith(theme: mode),
+      syncConfigState: true,
+    );
+  }
+
+  Future<void> setWriteMode(WriteMode mode) async {
+    _emit(_state.copyWith(configs: _state.configs.copyWith(writeMode: mode)));
+    await _enqueueConfigUpdate(
+      (AppConfigs c) => c.copyWith(writeMode: mode),
       syncConfigState: true,
     );
   }

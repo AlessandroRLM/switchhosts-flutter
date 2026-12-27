@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../domain/models/host_item.dart';
 import '../left_panel/left_panel.dart';
 import '../state/switch_hosts_scope.dart';
 import '../state/switch_hosts_state.dart';
@@ -19,6 +20,7 @@ final class MainShell extends StatefulWidget {
   const MainShell({
     required this.editorPane,
     this.onAddHost,
+    this.onEditHost,
     this.onOpenFind,
     this.onOpenHistory,
     this.onOpenPreferences,
@@ -27,6 +29,7 @@ final class MainShell extends StatefulWidget {
 
   final Widget editorPane;
   final VoidCallback? onAddHost;
+  final ValueChanged<HostItem>? onEditHost;
   final VoidCallback? onOpenFind;
   final VoidCallback? onOpenHistory;
   final VoidCallback? onOpenPreferences;
@@ -131,7 +134,9 @@ final class _MainShellState extends State<MainShell> {
                                 if (slice.leftPanelVisible) ...[
                                   SizedBox(
                                     width: effectiveLeftWidth,
-                                    child: const LeftPanel(),
+                                    child: LeftPanel(
+                                      onEditHost: widget.onEditHost,
+                                    ),
                                   ),
                                   MouseRegion(
                                     cursor: SystemMouseCursors.resizeColumn,

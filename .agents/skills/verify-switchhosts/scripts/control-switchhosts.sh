@@ -222,6 +222,9 @@ cmd_drive() {
     local-hosts)
       test_file="integration_test/verify_local_hosts_test.dart"
       ;;
+    groups-and-folders)
+      test_file="integration_test/verify_groups_and_find_test.dart"
+      ;;
     *)
       echo "Unknown or unimplemented feature journey: ${FEATURE}" >&2
       exit 1

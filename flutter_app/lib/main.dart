@@ -1,9 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'src/domain/models/app_configs.dart';
+import 'src/domain/models/host_item.dart';
+import 'src/ui/dialogs/dialogs.dart';
 import 'src/ui/editor/editor.dart';
+import 'src/ui/find/find.dart';
 import 'src/ui/shell/shell.dart';
 import 'src/ui/state/app_services.dart';
 import 'src/ui/state/switch_hosts_controller.dart';
@@ -90,7 +94,50 @@ final class _SwitchHostsAppState extends State<SwitchHostsApp> {
             home: child,
           );
         },
-        child: const MainShell(editorPane: HostsMainPane()),
+        child: const _SwitchHostsShellHome(),
+      ),
+    );
+  }
+}
+
+final class _OpenGlobalFindIntent extends Intent {
+  const _OpenGlobalFindIntent();
+}
+
+final class _SwitchHostsShellHome extends StatelessWidget {
+  const _SwitchHostsShellHome();
+
+  @override
+  Widget build(BuildContext context) {
+    return Shortcuts(
+      shortcuts: const <ShortcutActivator, Intent>{
+        SingleActivator(
+          LogicalKeyboardKey.keyF,
+          control: true,
+          shift: true,
+        ): _OpenGlobalFindIntent(),
+      },
+      child: Actions(
+        actions: <Type, Action<Intent>>{
+          _OpenGlobalFindIntent: CallbackAction<_OpenGlobalFindIntent>(
+            onInvoke: (_OpenGlobalFindIntent intent) {
+              unawaited(showFindReplaceDialog(context));
+              return null;
+            },
+          ),
+        },
+        child: MainShell(
+          editorPane: const HostsMainPane(),
+          onAddHost: () {
+            unawaited(showEditHostsInfoDialog(context));
+          },
+          onEditHost: (HostItem item) {
+            unawaited(showEditHostsInfoDialog(context, editingItem: item));
+          },
+          onOpenFind: () {
+            unawaited(showFindReplaceDialog(context));
+          },
+        ),
       ),
     );
   }

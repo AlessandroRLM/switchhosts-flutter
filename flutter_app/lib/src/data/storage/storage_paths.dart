@@ -93,7 +93,7 @@ final class StoragePaths {
     for (final dir in dirs) {
       try {
         if (!await dir.exists()) continue;
-        await for (final entity in dir.list(followLinks: false)) {
+        for (final entity in dir.listSync(followLinks: false)) {
           if (entity is File && entity.path.endsWith('.tmp')) {
             try {
               await entity.delete();

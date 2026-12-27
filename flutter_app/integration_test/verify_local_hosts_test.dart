@@ -78,16 +78,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(milliseconds: 200));
 
-    // Create a local host via the real TopBar "+" button and dialog.
+    // Create a local host via the real TopBar "+" button and EditHostsInfoDialog.
     await tester.tap(find.byKey(const Key('add_host_button')));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 150));
     await tester.enterText(
-      find.byKey(const Key('quick_add_title_field')),
+      find.byKey(const Key('edit_host_title_field')),
       'Dev Local',
     );
-    await tester.tap(find.byKey(const Key('quick_add_confirm_button')));
-    await tester.pump(const Duration(milliseconds: 250));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.byKey(const Key('edit_host_save_button')));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.byKey(const Key('hosts_editor_pane')), findsOneWidget);
     expect(find.text('Dev Local'), findsWidgets);

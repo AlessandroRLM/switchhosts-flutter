@@ -160,10 +160,13 @@ bool _sameIds(List<HostItem> a, List<HostItem> b) {
 }
 
 final class HostsTreeView extends StatelessWidget {
-  const HostsTreeView({super.key});
+  const HostsTreeView({this.onEditHost, super.key});
+
+  final ValueChanged<HostItem>? onEditHost;
 
   @override
   Widget build(BuildContext context) {
+    final editCallback = onEditHost;
     return SwitchHostsSelector<List<HostItem>>(
       selector: (SwitchHostsState s) => s.hostsList,
       builder: (BuildContext context, List<HostItem> hostsList, Widget? child) {
@@ -184,6 +187,7 @@ final class HostsTreeView extends StatelessWidget {
                   return _HostTreeRow(
                     key: ValueKey<String>(node.item.id.value),
                     node: node,
+                    onEditHost: editCallback,
                   );
                 },
               ),
@@ -219,9 +223,10 @@ final class _EmptyHostsTreeNotice extends StatelessWidget {
 }
 
 final class _HostTreeRow extends StatefulWidget {
-  const _HostTreeRow({required this.node, super.key});
+  const _HostTreeRow({required this.node, this.onEditHost, super.key});
 
   final VisibleHostNode node;
+  final ValueChanged<HostItem>? onEditHost;
 
   @override
   State<_HostTreeRow> createState() => _HostTreeRowState();
@@ -279,6 +284,9 @@ final class _HostTreeRowState extends State<_HostTreeRow> {
               onTap: () {
                 unawaited(SwitchHostsScope.read(context).selectHost(item.id));
               },
+              onDoubleTap: widget.onEditHost == null
+                  ? null
+                  : () => widget.onEditHost?.call(item),
               child: SizedBox(
                 height: 32,
                 child: Padding(
@@ -355,6 +363,17 @@ final class _HostTreeRowState extends State<_HostTreeRow> {
                           color: colors.fontWeak,
                           tooltip: 'Move down',
                           onTap: () => _moveSibling(1),
+                        ),
+                      if (widget.onEditHost != null)
+                        _CompactIconAction(
+                          key: Key('host_edit_$idValue'),
+                          icon: Icons.edit_outlined,
+                          size: 14,
+                          color: _hovered
+                              ? colors.primary
+                              : colors.fontWeak.withValues(alpha: 0.7),
+                          tooltip: 'Edit',
+                          onTap: () => widget.onEditHost?.call(item),
                         ),
                       _CompactIconAction(
                         key: Key('host_delete_$idValue'),
