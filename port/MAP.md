@@ -56,9 +56,9 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 
 | Unit | Scope | `v4.3.0` Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W4-1` | Main window shell (`window_manager`), themes (`light`/`dark`/`system`), split layout (resizable left panel, top bar, status bar) | `src/main/main.ts`, `src/renderer/pages/index.tsx`, `TopBar/`, `StatusBar.tsx` | Widget tests + `verify-switchhosts` live screenshot/state | `open` |
-| `W4-2` | Left panel hosts tree (drag/reorder, toggle switches, folder modes, system hosts item, trashcan drawer) | `src/renderer/components/LeftPanel/`, `List/`, `Tree/`, `SwitchButton.tsx` | Widget tests + `verify-switchhosts` | `open` |
-| `W4-3` | Hosts editor & read-only viewer (`re_editor` + hosts syntax highlighting, line numbers, comment toggle, save/apply) | `src/renderer/components/Editor/HostsEditor.tsx`, `HostsViewer.tsx` | Widget tests + `verify-switchhosts` (on-disk write check) | `open` |
+| `W4-1` | Main window shell (GTK `FlMethodChannel` window service, `ChangeNotifier` + `InheritedNotifier` state scope), themes (`light`/`dark`/`system`), split layout (resizable left panel, top bar, status bar) | `src/main/main.ts`, `src/renderer/pages/index.tsx`, `TopBar/`, `StatusBar.tsx` | Widget tests + `verify-switchhosts` live screenshot/state | `done` (`flutter analyze` 0 issues, 0 escapes, `w4a-proof` live `app-shell` verified: `97.2 MB` PSS / `52.1 MB` Private_Dirty / `23.8 MB` bundle) |
+| `W4-2` | Left panel hosts tree (drag/reorder, toggle switches, folder modes, system hosts item, trashcan drawer) | `src/renderer/components/LeftPanel/`, `List/`, `Tree/`, `SwitchButton.tsx` | Widget tests + `verify-switchhosts` | `done` (shell + tree + folder single/multiple + trashcan widget tests pass, `227/227` 2x randomized) |
+| `W4-3` | Hosts editor & read-only viewer (`re_editor` + Wave 1 `hosts_highlight.dart` `spanBuilder`, line numbers, comment toggle, save/apply) | `src/renderer/components/Editor/HostsEditor.tsx`, `HostsViewer.tsx` | Widget tests + `verify-switchhosts` (on-disk write check) | `done` (Wave 1 `tokenizeHostsLine` `spanBuilder` without `re_highlight`, `w4a-proof` live `local-hosts` screenshot + disk apply verified) |
 | `W4-4` | Edit Hosts Info modal (local, remote, group transfer selector, folder mode) & write-mode dialog | `EditHostsInfo.tsx`, `Transfer.tsx`, `SetWriteMode.tsx` | Widget tests + `verify-switchhosts` | `open` |
 | `W4-5` | Global Find & Replace panel/window + find/replace history | `src/main/ui/find.ts`, `src/renderer/pages/find.tsx`, `src/main/actions/find/*` | Widget tests + `verify-switchhosts` | `open` |
 
@@ -66,7 +66,7 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 
 | Unit | Scope | `v4.3.0` Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W5-1` | Linux system tray (`tray_manager`), menu/mini-window toggle, `hide_at_launch`, tray title | `src/main/ui/tray/*`, `src/renderer/pages/tray.tsx` | `verify-switchhosts` live tray + window toggle check | `open` |
+| `W5-1` | Linux system tray (native GTK `libayatana-appindicator3` `FlMethodChannel` service), menu/mini-window toggle, `hide_at_launch`, tray title | `src/main/ui/tray/*`, `src/renderer/pages/tray.tsx` | `verify-switchhosts` live tray + window toggle check | `open` |
 | `W5-2` | Preferences tabs (`General`, `Commands`, `Proxy`, `Advanced`), History drawer, About & Update check | `src/renderer/components/Pref/`, `History.tsx`, `About/`, `UpdateDialog.tsx` | Widget tests + `verify-switchhosts` | `open` |
 | `W5-3` | End-to-end Phase 1 parity sweep across every mapped feature in `verify-switchhosts` | All `v4.3.0` features | 100% `cases.jsonl` + 100% `verify-switchhosts/features/` green | `open` |
 

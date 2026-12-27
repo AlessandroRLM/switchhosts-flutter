@@ -4,7 +4,14 @@ import 'dart:io';
 import '../../domain/models/result.dart';
 import 'storage_error.dart';
 
+int _tmpWriteSequence = 0;
+
 File tmpSiblingFor(File target) => File('${target.path}.tmp');
+
+File _uniqueTmpSiblingFor(File target) {
+  _tmpWriteSequence += 1;
+  return File('${target.path}.$pid.$_tmpWriteSequence.tmp');
+}
 
 Future<Result<void, StorageError>> atomicWriteString(
   File target,
@@ -21,7 +28,7 @@ Future<Result<void, StorageError>> atomicWriteString(
     );
   }
 
-  final tmp = tmpSiblingFor(target);
+  final tmp = _uniqueTmpSiblingFor(target);
   try {
     await tmp.writeAsString(contents, encoding: utf8, flush: true);
   } on FileSystemException catch (e) {

@@ -7,6 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:switchhosts_flutter/main.dart';
+import 'package:switchhosts_flutter/src/data/storage/storage.dart';
+import 'package:switchhosts_flutter/src/ui/shell/shell.dart';
+import 'package:switchhosts_flutter/src/ui/state/app_services.dart';
 
 const String _screenshotPath = String.fromEnvironment('VERIFY_SCREENSHOT_PATH');
 
@@ -35,21 +38,59 @@ void main() {
   testWidgets('verify live SwitchHosts Linux shell and capture screenshot', (
     WidgetTester tester,
   ) async {
+    final tempDir = Directory.systemTemp.createTempSync('swh_int_shell_');
+    addTearDown(() {
+      if (tempDir.existsSync()) {
+        tempDir.deleteSync(recursive: true);
+      }
+    });
+    final envDataDir = Platform.environment['SWITCHHOSTS_DATA_DIR'];
+    final envHostsPath = Platform.environment['SWITCHHOSTS_SYSTEM_HOSTS_PATH'];
+    final dataDir = Directory(
+      (envDataDir != null && envDataDir.isNotEmpty)
+          ? envDataDir
+          : '${tempDir.path}/data',
+    );
+    final hostsPath = (envHostsPath != null && envHostsPath.isNotEmpty)
+        ? envHostsPath
+        : '${tempDir.path}/system_hosts';
+    final hostsFile = File(hostsPath);
+    if (!hostsFile.existsSync()) {
+      hostsFile.parent.createSync(recursive: true);
+      hostsFile.writeAsStringSync('127.0.0.1 localhost\n');
+    }
+
+    final services = SwitchHostsServices.forPaths(
+      StoragePaths.under(dataDir),
+      systemHostsPathOverride: hostsPath,
+    );
     final GlobalKey boundaryKey = GlobalKey();
 
     await tester.pumpWidget(
       RepaintBoundary(
         key: boundaryKey,
-        child: const SwitchHostsApp(),
+        child: SwitchHostsApp(
+          servicesOverride: services,
+          windowServiceOverride: const NoopAppWindowService(),
+        ),
       ),
     );
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 200));
 
     expect(find.byKey(const Key('left_panel')), findsOneWidget);
-    expect(find.byKey(const Key('main_panel')), findsOneWidget);
-    expect(find.text('SwitchHosts'), findsOneWidget);
-    expect(find.text('System Hosts'), findsOneWidget);
-    expect(find.text('SwitchHosts Flutter Shell Ready'), findsOneWidget);
+    expect(find.byKey(const Key('system_hosts_tile')), findsOneWidget);
+    expect(find.byKey(const Key('hosts_main_pane')), findsOneWidget);
+    expect(find.byKey(const Key('hosts_viewer_pane')), findsOneWidget);
+    expect(find.byKey(const Key('status_bar')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('toggle_left_panel_button')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('left_panel')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('toggle_left_panel_button')));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('left_panel')), findsOneWidget);
 
     if (_screenshotPath.isNotEmpty) {
       await _captureBoundaryPng(boundaryKey, _screenshotPath);

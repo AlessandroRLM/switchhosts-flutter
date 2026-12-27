@@ -219,17 +219,27 @@ cmd_drive() {
     app-shell)
       test_file="integration_test/verify_shell_test.dart"
       ;;
+    local-hosts)
+      test_file="integration_test/verify_local_hosts_test.dart"
+      ;;
     *)
       echo "Unknown or unimplemented feature journey: ${FEATURE}" >&2
       exit 1
       ;;
   esac
 
+  local drive_dir="${RUN_DIR}/drive-${FEATURE}"
+  mkdir -p "${drive_dir}/data"
+  local drive_hosts="${drive_dir}/system_hosts"
+  printf '127.0.0.1 localhost\n' > "${drive_hosts}"
+
   local shot_path="${EVIDENCE_DIR}/${FEATURE}/screen.png"
   local log_path="${EVIDENCE_DIR}/${FEATURE}/drive.log"
 
   (
     cd "${FLUTTER_APP_DIR}" && \
+    SWITCHHOSTS_DATA_DIR="${drive_dir}/data" \
+    SWITCHHOSTS_SYSTEM_HOSTS_PATH="${drive_hosts}" \
     "${FLUTTER_BIN}" test -d linux "${test_file}" \
       --dart-define="VERIFY_SCREENSHOT_PATH=${shot_path}"
   ) 2>&1 | tee "${log_path}"

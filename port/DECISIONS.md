@@ -42,8 +42,8 @@ Context: Strict static checking and engine-aligned Flutter patterns prevent runt
 Decision:
 - Enforce `.agents/skills/dart-best-practices/` and `.agents/skills/flutter-best-practices/` with strict `analysis_options.yaml` (`strict-casts`, `strict-inference`, `strict-raw-types`, error-level lints).
 - Model domain entities in pure Dart 3 (`sealed class`, `final class`, `abstract interface class`, enhanced `enum`, `extension type`, Records) without codegen unless model boilerplate justifies it.
-- Use focused desktop packages isolated behind thin Services where raw Flutter widgets fall short: `flutter_riverpod` (v3 manual Notifiers) for async/app state, `re_editor` + `re_highlight` for large hosts editing, `window_manager` and `tray_manager` for Linux window/tray integration.
-Consequences: Fast compile cycles, strict compile-time safety, and clean swap boundaries for future native multi-window APIs.
+- Keep third-party dependencies strictly minimal: use Dart/Flutter built-ins (`dart:io`, `ChangeNotifier` + `InheritedNotifier`, `MethodChannel`) for storage, networking, HTTP API, app state, and Linux GTK window/tray integration (`linux/runner/` + `libayatana-appindicator3`). Keep only `material_ui` for desktop UI primitives and `re_editor` for virtualized large-hosts editing (wired directly to our Wave 1 `hosts_highlight.dart` tokenizer via `spanBuilder`, avoiding `re_highlight` at runtime).
+Consequences: Fast compile cycles, strict compile-time safety, minimal bundle/RAM footprint (eliminates `cnativeapi` / `flutter_riverpod` / `cupertino_icons`), and clean `abstract interface class` boundaries for future macOS/Windows adapters.
 
 ## ADR-007: Reproducible Benchmark Protocol
 Status: accepted

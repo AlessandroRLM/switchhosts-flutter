@@ -14,4 +14,6 @@ Read this file before starting any unit. Append one concise rule whenever a huma
 
 ## Unit-Specific Corrections
 
-*(None recorded yet — append dated/numbered rules here as units are reviewed.)*
+1. **Minimal dependencies (W4A):** Keep third-party packages limited to `material_ui` and `re_editor`. Use Flutter built-ins (`ChangeNotifier` + `SwitchHostsScope` + `SwitchHostsSelector`, `MethodChannel`) for app state and Linux GTK window/tray integration (`linux/runner/`), and wire `re_editor` `spanBuilder` directly to Wave 1 `tokenizeHostsLine` instead of `re_highlight`.
+2. **Race-free atomic writes (W4A):** `atomicWriteString` writes to a unique per-call `.tmp` sibling (`<path>.<pid>.<seq>.tmp`) so concurrent config/content saves never collide on rename while `cleanupTmpFiles()` still sweeps any `.tmp` leftovers.
+3. **FakeAsync widget test I/O discipline (W4A):** In `flutter_test` widget tests that touch isolated temp files, use synchronous `existsSync()`/`deleteSync(recursive: true)` inside `addTearDown`, alternate `tester.pump(...)` with `tester.runAsync(...)` when polling async file writes started from UI taps, and set desktop viewport size (`1200x800`, `devicePixelRatio = 1.0`) when exercising toolbar actions.
