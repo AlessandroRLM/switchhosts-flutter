@@ -1,0 +1,523 @@
+{
+  "timestamp_utc": "2026-12-27T02:31:03Z",
+  "host": {
+    "os": "Linux x86_64",
+    "kernel": "7.3.8-1-cachyos",
+    "cpu": "AMD Ryzen 5 4600H with Radeon Graphics"
+  },
+  "idle_runs": 5,
+  "large_runs": 3,
+  "settle_seconds": 3.0,
+  "targets": [
+    {
+      "key": "electron",
+      "label": "SwitchHosts v4.3.0 (Electron)",
+      "runtime": "Electron 39.5.1 + React 19 + PotDb",
+      "bundle": {
+        "uncompressed_bytes": 306749188,
+        "compressed_bytes": 90247411,
+        "core_binary_bytes": 199863512
+      },
+      "idle": {
+        "runs": 5,
+        "cold_boot_median_ms": 883.2,
+        "cold_boot_min_ms": 819.4,
+        "cold_boot_max_ms": 1041.5,
+        "pss_median_kb": 440394,
+        "rss_median_kb": 982516,
+        "private_dirty_median_kb": 211912,
+        "process_count_median": 8,
+        "api_list_count": null,
+        "api_list_latency_median_ms": null,
+        "representative_processes": [
+          {
+            "pid": 42754,
+            "comm": "switchhosts",
+            "pss_kb": 134743,
+            "rss_kb": 236832,
+            "private_dirty_kb": 88664
+          },
+          {
+            "pid": 42814,
+            "comm": "switchhosts",
+            "pss_kb": 118915,
+            "rss_kb": 187184,
+            "private_dirty_kb": 44876
+          },
+          {
+            "pid": 42856,
+            "comm": "switchhosts",
+            "pss_kb": 47132,
+            "rss_kb": 122144,
+            "private_dirty_kb": 23076
+          },
+          {
+            "pid": 42850,
+            "comm": "switchhosts",
+            "pss_kb": 43498,
+            "rss_kb": 117256,
+            "private_dirty_kb": 20356
+          },
+          {
+            "pid": 42822,
+            "comm": "switchhosts",
+            "pss_kb": 40518,
+            "rss_kb": 113868,
+            "private_dirty_kb": 17796
+          },
+          {
+            "pid": 42817,
+            "comm": "switchhosts",
+            "pss_kb": 29551,
+            "rss_kb": 85312,
+            "private_dirty_kb": 14932
+          },
+          {
+            "pid": 42758,
+            "comm": "switchhosts",
+            "pss_kb": 14290,
+            "rss_kb": 59300,
+            "private_dirty_kb": 832
+          },
+          {
+            "pid": 42759,
+            "comm": "switchhosts",
+            "pss_kb": 11747,
+            "rss_kb": 59048,
+            "private_dirty_kb": 772
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 819.4,
+            "process_count": 8,
+            "pss_kb": 439570,
+            "rss_kb": 984224,
+            "private_dirty_kb": 212376,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 1041.5,
+            "process_count": 8,
+            "pss_kb": 440394,
+            "rss_kb": 980944,
+            "private_dirty_kb": 211304,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 883.2,
+            "process_count": 8,
+            "pss_kb": 441612,
+            "rss_kb": 982516,
+            "private_dirty_kb": 213272,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 876.4,
+            "process_count": 8,
+            "pss_kb": 440610,
+            "rss_kb": 982820,
+            "private_dirty_kb": 211912,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 898.7,
+            "process_count": 8,
+            "pss_kb": 439033,
+            "rss_kb": 980876,
+            "private_dirty_kb": 210596,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          }
+        ]
+      },
+      "large_50k": {
+        "runs": 3,
+        "cold_boot_median_ms": 820.5,
+        "cold_boot_min_ms": 775.7,
+        "cold_boot_max_ms": 870.3,
+        "pss_median_kb": 447988,
+        "rss_median_kb": 995780,
+        "private_dirty_median_kb": 216128,
+        "process_count_median": 8,
+        "api_list_count": 20,
+        "api_list_latency_median_ms": 34.22,
+        "representative_processes": [
+          {
+            "pid": 43760,
+            "comm": "switchhosts",
+            "pss_kb": 133152,
+            "rss_kb": 237176,
+            "private_dirty_kb": 85992
+          },
+          {
+            "pid": 43819,
+            "comm": "switchhosts",
+            "pss_kb": 118775,
+            "rss_kb": 188408,
+            "private_dirty_kb": 44592
+          },
+          {
+            "pid": 43826,
+            "comm": "switchhosts",
+            "pss_kb": 47745,
+            "rss_kb": 124520,
+            "private_dirty_kb": 22924
+          },
+          {
+            "pid": 43853,
+            "comm": "switchhosts",
+            "pss_kb": 46810,
+            "rss_kb": 121860,
+            "private_dirty_kb": 23628
+          },
+          {
+            "pid": 43864,
+            "comm": "switchhosts",
+            "pss_kb": 46809,
+            "rss_kb": 122712,
+            "private_dirty_kb": 22860
+          },
+          {
+            "pid": 43822,
+            "comm": "switchhosts",
+            "pss_kb": 28987,
+            "rss_kb": 84732,
+            "private_dirty_kb": 15012
+          },
+          {
+            "pid": 43764,
+            "comm": "switchhosts",
+            "pss_kb": 14021,
+            "rss_kb": 58864,
+            "private_dirty_kb": 804
+          },
+          {
+            "pid": 43765,
+            "comm": "switchhosts",
+            "pss_kb": 11689,
+            "rss_kb": 58816,
+            "private_dirty_kb": 756
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 820.5,
+            "process_count": 8,
+            "pss_kb": 446625,
+            "rss_kb": 995780,
+            "private_dirty_kb": 213840,
+            "api_list_count": 20,
+            "api_list_latency_ms": 36.91
+          },
+          {
+            "cold_boot_ms": 775.7,
+            "process_count": 8,
+            "pss_kb": 449289,
+            "rss_kb": 994164,
+            "private_dirty_kb": 216128,
+            "api_list_count": 20,
+            "api_list_latency_ms": 24.08
+          },
+          {
+            "cold_boot_ms": 870.3,
+            "process_count": 8,
+            "pss_kb": 447988,
+            "rss_kb": 997088,
+            "private_dirty_kb": 216568,
+            "api_list_count": 20,
+            "api_list_latency_ms": 34.22
+          }
+        ]
+      }
+    },
+    {
+      "key": "tauri",
+      "label": "SwitchHosts v5.0.0-beta.22 (Tauri 2)",
+      "runtime": "Tauri 2 + WebKitGTK 4.1 + React 19 (1:1 port of v4.3.0)",
+      "bundle": {
+        "uncompressed_bytes": 247646543,
+        "compressed_bytes": 77064696,
+        "core_binary_bytes": 9202136
+      },
+      "idle": {
+        "runs": 5,
+        "cold_boot_median_ms": 252.4,
+        "cold_boot_min_ms": 222.2,
+        "cold_boot_max_ms": 302.6,
+        "pss_median_kb": 290708,
+        "rss_median_kb": 439096,
+        "private_dirty_median_kb": 190236,
+        "process_count_median": 3,
+        "api_list_count": null,
+        "api_list_latency_median_ms": null,
+        "representative_processes": [
+          {
+            "pid": 44304,
+            "comm": "WebKitWebProces",
+            "pss_kb": 152285,
+            "rss_kb": 210600,
+            "private_dirty_kb": 112884
+          },
+          {
+            "pid": 44266,
+            "comm": "switchhosts",
+            "pss_kb": 103686,
+            "rss_kb": 165456,
+            "private_dirty_kb": 55136
+          },
+          {
+            "pid": 44289,
+            "comm": "WebKitNetworkPr",
+            "pss_kb": 34737,
+            "rss_kb": 62768,
+            "private_dirty_kb": 22216
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 302.6,
+            "process_count": 3,
+            "pss_kb": 259109,
+            "rss_kb": 407312,
+            "private_dirty_kb": 158540,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 222.2,
+            "process_count": 3,
+            "pss_kb": 290978,
+            "rss_kb": 439164,
+            "private_dirty_kb": 190448,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 261.7,
+            "process_count": 3,
+            "pss_kb": 290989,
+            "rss_kb": 439352,
+            "private_dirty_kb": 190364,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 244.4,
+            "process_count": 3,
+            "pss_kb": 290696,
+            "rss_kb": 439096,
+            "private_dirty_kb": 190076,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 252.4,
+            "process_count": 3,
+            "pss_kb": 290708,
+            "rss_kb": 438824,
+            "private_dirty_kb": 190236,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          }
+        ]
+      },
+      "large_50k": {
+        "runs": 3,
+        "cold_boot_median_ms": 251.5,
+        "cold_boot_min_ms": 224.7,
+        "cold_boot_max_ms": 259.5,
+        "pss_median_kb": 296521,
+        "rss_median_kb": 444640,
+        "private_dirty_median_kb": 195924,
+        "process_count_median": 3,
+        "api_list_count": 20,
+        "api_list_latency_median_ms": 0.94,
+        "representative_processes": [
+          {
+            "pid": 44472,
+            "comm": "WebKitWebProces",
+            "pss_kb": 157824,
+            "rss_kb": 216216,
+            "private_dirty_kb": 118376
+          },
+          {
+            "pid": 44435,
+            "comm": "switchhosts",
+            "pss_kb": 103970,
+            "rss_kb": 165596,
+            "private_dirty_kb": 55408
+          },
+          {
+            "pid": 44458,
+            "comm": "WebKitNetworkPr",
+            "pss_kb": 34727,
+            "rss_kb": 62828,
+            "private_dirty_kb": 22140
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 224.7,
+            "process_count": 3,
+            "pss_kb": 299203,
+            "rss_kb": 447260,
+            "private_dirty_kb": 198744,
+            "api_list_count": 20,
+            "api_list_latency_ms": 1.51
+          },
+          {
+            "cold_boot_ms": 259.5,
+            "process_count": 3,
+            "pss_kb": 296521,
+            "rss_kb": 444640,
+            "private_dirty_kb": 195924,
+            "api_list_count": 20,
+            "api_list_latency_ms": 0.94
+          },
+          {
+            "cold_boot_ms": 251.5,
+            "process_count": 3,
+            "pss_kb": 296132,
+            "rss_kb": 444520,
+            "private_dirty_kb": 195488,
+            "api_list_count": 20,
+            "api_list_latency_ms": 0.84
+          }
+        ]
+      }
+    },
+    {
+      "key": "flutter-p1",
+      "label": "SwitchHosts Flutter Phase 1",
+      "runtime": "Flutter 3.50.4 / Dart 3.14.4 AOT (--release, 1:1 port of v4.3.0)",
+      "bundle": {
+        "uncompressed_bytes": 25874409,
+        "compressed_bytes": 10600499,
+        "core_binary_bytes": 7357400
+      },
+      "idle": {
+        "runs": 5,
+        "cold_boot_median_ms": 264.2,
+        "cold_boot_min_ms": 235.8,
+        "cold_boot_max_ms": 337.3,
+        "pss_median_kb": 175432,
+        "rss_median_kb": 209552,
+        "private_dirty_median_kb": 61536,
+        "process_count_median": 1,
+        "api_list_count": null,
+        "api_list_latency_median_ms": null,
+        "representative_processes": [
+          {
+            "pid": 44601,
+            "comm": "switchhosts_flu",
+            "pss_kb": 175432,
+            "rss_kb": 209552,
+            "private_dirty_kb": 61536
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 337.3,
+            "process_count": 1,
+            "pss_kb": 175432,
+            "rss_kb": 209552,
+            "private_dirty_kb": 61536,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 264.2,
+            "process_count": 1,
+            "pss_kb": 175499,
+            "rss_kb": 209548,
+            "private_dirty_kb": 61708,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 257.3,
+            "process_count": 1,
+            "pss_kb": 175399,
+            "rss_kb": 209556,
+            "private_dirty_kb": 61448,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 302.1,
+            "process_count": 1,
+            "pss_kb": 175822,
+            "rss_kb": 209964,
+            "private_dirty_kb": 61956,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          },
+          {
+            "cold_boot_ms": 235.8,
+            "process_count": 1,
+            "pss_kb": 175081,
+            "rss_kb": 209208,
+            "private_dirty_kb": 61268,
+            "api_list_count": null,
+            "api_list_latency_ms": null
+          }
+        ]
+      },
+      "large_50k": {
+        "runs": 3,
+        "cold_boot_median_ms": 287.1,
+        "cold_boot_min_ms": 214.2,
+        "cold_boot_max_ms": 293.3,
+        "pss_median_kb": 184863,
+        "rss_median_kb": 219424,
+        "private_dirty_median_kb": 71532,
+        "process_count_median": 1,
+        "api_list_count": 20,
+        "api_list_latency_median_ms": 14.51,
+        "representative_processes": [
+          {
+            "pid": 44993,
+            "comm": "switchhosts_flu",
+            "pss_kb": 184863,
+            "rss_kb": 219424,
+            "private_dirty_kb": 71528
+          }
+        ],
+        "raw_runs": [
+          {
+            "cold_boot_ms": 287.1,
+            "process_count": 1,
+            "pss_kb": 186207,
+            "rss_kb": 220240,
+            "private_dirty_kb": 72360,
+            "api_list_count": 20,
+            "api_list_latency_ms": 22.35
+          },
+          {
+            "cold_boot_ms": 214.2,
+            "process_count": 1,
+            "pss_kb": 184788,
+            "rss_kb": 219192,
+            "private_dirty_kb": 71532,
+            "api_list_count": 20,
+            "api_list_latency_ms": 11.74
+          },
+          {
+            "cold_boot_ms": 293.3,
+            "process_count": 1,
+            "pss_kb": 184863,
+            "rss_kb": 219424,
+            "private_dirty_kb": 71528,
+            "api_list_count": 20,
+            "api_list_latency_ms": 14.51
+          }
+        ]
+      }
+    }
+  ]
+}

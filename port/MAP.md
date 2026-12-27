@@ -74,5 +74,5 @@ Supporting docs: [DECISIONS.md](DECISIONS.md) · [GLOSSARY.md](GLOSSARY.md) · [
 
 | Unit | Scope | Reference | Verification Layer | Status |
 | --- | --- | --- | --- | --- |
-| `W6-1` | Automated Linux benchmark harness (`PSS/RSS`, cold boot, idle/large-hosts RAM, bundle size) run on `v4.3.0` Electron, `v5.0.0-beta.22` Tauri, and Flutter Phase 1 | `ADR-007` | Reproducible JSON + Markdown report in `port/benchmarks/` | `open` |
-| `W6-2` | Phase 2 Flutter optimizations (isolates for heavy parsing/diffing, repaint boundaries, DevTools memory/heap audit, build size flags) | DevTools + `W6-1` baseline | Re-run 100% `cases.jsonl` + `verify-switchhosts` + `W6-1` benchmark | `open` |
+| `W6-1` | Automated Linux benchmark harness (`PSS/RSS`, cold boot, idle/large-hosts RAM, bundle size) run on `v4.3.0` Electron, `v5.0.0-beta.22` Tauri, and Flutter Phase 1 | `ADR-007` | Reproducible JSON + Markdown report in `port/benchmarks/` | `done` (3-way baseline in `port/benchmarks/REPORT.md`: Idle PSS `430.1 MB` Electron / `283.9 MB` Tauri / `171.3 MB` Flutter P1; Private_Dirty `206.9` / `185.8` / `60.1 MB`; Cold boot `883.2` / `252.4` / `264.2 ms`; 50k `/api/list` `20/20` verified across all 3) |
+| `W6-2` | Phase 2 idiomatic Flutter/Dart refactor & optimizations (idiomatic Dart 3 / Flutter widget-tree hygiene, `Isolate.run` for heavy parsing/aggregation/find, repaint boundaries, DevTools memory/heap audit, build size flags) | DevTools + `W6-1` baseline | Re-run 100% `cases.jsonl` + `verify-switchhosts` + `W6-1` benchmark | `open` |
