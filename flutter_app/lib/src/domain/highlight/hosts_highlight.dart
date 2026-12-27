@@ -98,23 +98,27 @@ bool isValidHostsLine(String line) => _hostsLinePattern.hasMatch(line);
 
 /// Tokenizes a single hosts line into a structured [HostsLineToken].
 HostsLineToken tokenizeHostsLine(String line) {
-  final len = line.length;
-  if (len == 0) {
+  if (line.isEmpty) {
     return const EmptyLineToken();
   }
 
-  var idx = 0;
-  while (idx < len) {
-    final cu = line.codeUnitAt(idx);
-    if (cu != 0x20 && cu != 0x09 && cu != 0x0D && cu != 0x0A && cu != 0x0B && cu != 0x0C) {
+  var index = 0;
+  while (index < line.length) {
+    final codeUnit = line.codeUnitAt(index);
+    if (codeUnit != 0x20 &&
+        codeUnit != 0x09 &&
+        codeUnit != 0x0D &&
+        codeUnit != 0x0A &&
+        codeUnit != 0x0B &&
+        codeUnit != 0x0C) {
       break;
     }
-    idx += 1;
+    index += 1;
   }
-  if (idx < len && line.codeUnitAt(idx) == 0x23 /* '#' */) {
+  if (index < line.length && line.codeUnitAt(index) == 0x23 /* '#' */) {
     return CommentLineToken(line);
   }
-  if (idx == len) {
+  if (index == line.length) {
     return ErrorLineToken(line);
   }
 

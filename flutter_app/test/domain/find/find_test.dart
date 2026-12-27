@@ -200,5 +200,34 @@ void main() {
       expect(positions.first.start, 0);
       expect(positions.first.end, 3);
     });
+
+    test('tracks same-line and post-multiline boundaries accurately', () {
+      final sameLine = findPositionsInContent(
+        'aa x bb x cc\nsecond x line',
+        RegExp('x'),
+      );
+      expect(sameLine.length, 3);
+      expect(sameLine[0].before, 'aa ');
+      expect(sameLine[0].after, ' bb x cc');
+      expect(sameLine[0].line, 1);
+      expect(sameLine[1].before, 'aa x bb ');
+      expect(sameLine[1].after, ' cc');
+      expect(sameLine[1].line, 1);
+      expect(sameLine[2].before, 'second ');
+      expect(sameLine[2].after, ' line');
+      expect(sameLine[2].line, 2);
+
+      final afterMultiline = findPositionsInContent(
+        'start\nmid tail end',
+        RegExp(r'start\nmid|end'),
+      );
+      expect(afterMultiline.length, 2);
+      expect(afterMultiline[0].before, '');
+      expect(afterMultiline[0].after, ' tail end');
+      expect(afterMultiline[0].endLine, 2);
+      expect(afterMultiline[0].endLinePos, 3);
+      expect(afterMultiline[1].before, 'mid tail ');
+      expect(afterMultiline[1].after, '');
+    });
   });
 }

@@ -74,37 +74,41 @@ bool _isAsciiOrUnicodeWhitespace(int codeUnit) =>
 ({String ip, List<String> domains, String comment}) _scanHostsLine(
   String line,
 ) {
-  final hashIdx = line.indexOf('#');
-  final contentEnd = hashIdx == -1 ? line.length : hashIdx;
-  final comment = hashIdx == -1 ? '' : line.substring(hashIdx + 1).trim();
+  final hashIndex = line.indexOf('#');
+  final contentEnd = hashIndex == -1 ? line.length : hashIndex;
+  final comment = hashIndex == -1 ? '' : line.substring(hashIndex + 1).trim();
 
-  var i = 0;
-  while (i < contentEnd && _isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
-    i += 1;
+  var index = 0;
+  while (index < contentEnd &&
+      _isAsciiOrUnicodeWhitespace(line.codeUnitAt(index))) {
+    index += 1;
   }
-  if (i >= contentEnd) {
+  if (index >= contentEnd) {
     return (ip: '', domains: const <String>[], comment: comment);
   }
 
-  final ipStart = i;
-  while (i < contentEnd && !_isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
-    i += 1;
+  final ipStart = index;
+  while (index < contentEnd &&
+      !_isAsciiOrUnicodeWhitespace(line.codeUnitAt(index))) {
+    index += 1;
   }
-  final ip = line.substring(ipStart, i);
+  final ip = line.substring(ipStart, index);
 
   List<String>? domains;
-  while (i < contentEnd) {
-    while (i < contentEnd && _isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
-      i += 1;
+  while (index < contentEnd) {
+    while (index < contentEnd &&
+        _isAsciiOrUnicodeWhitespace(line.codeUnitAt(index))) {
+      index += 1;
     }
-    if (i >= contentEnd) {
+    if (index >= contentEnd) {
       break;
     }
-    final tokStart = i;
-    while (i < contentEnd && !_isAsciiOrUnicodeWhitespace(line.codeUnitAt(i))) {
-      i += 1;
+    final tokenStart = index;
+    while (index < contentEnd &&
+        !_isAsciiOrUnicodeWhitespace(line.codeUnitAt(index))) {
+      index += 1;
     }
-    (domains ??= <String>[]).add(line.substring(tokStart, i));
+    (domains ??= <String>[]).add(line.substring(tokenStart, index));
   }
 
   return (ip: ip, domains: domains ?? const <String>[], comment: comment);
@@ -148,35 +152,36 @@ String normalizeHosts(
 }
 
 String _removeDuplicateRecords(String content, String? eol) {
-  final seenV4 = <String>{};
-  final seenV6 = <String>{};
+  final seenIpv4Domains = <String>{};
+  final seenIpv6Domains = <String>{};
   final separator = eol ?? Platform.lineTerminator;
-  final out = StringBuffer();
+  final output = StringBuffer();
   var lineStart = 0;
   var isFirstOutput = true;
 
   void appendLine(String value) {
     if (!isFirstOutput) {
-      out.write(separator);
+      output.write(separator);
     }
     isFirstOutput = false;
-    out.write(value);
+    output.write(value);
   }
 
   while (true) {
-    final nlIdx = content.indexOf('\n', lineStart);
-    final line = nlIdx == -1
+    final newlineIndex = content.indexOf('\n', lineStart);
+    final line = newlineIndex == -1
         ? content.substring(lineStart)
-        : content.substring(lineStart, nlIdx);
+        : content.substring(lineStart, newlineIndex);
 
     final scanned = _scanHostsLine(line);
     if (scanned.ip.isEmpty || scanned.domains.isEmpty) {
       appendLine(line);
     } else {
-      final seen = scanned.ip.contains(':') ? seenV6 : seenV4;
+      final seenDomains =
+          scanned.ip.contains(':') ? seenIpv6Domains : seenIpv4Domains;
       if (scanned.domains.length == 1) {
         final domain = scanned.domains[0];
-        if (seen.add(domain)) {
+        if (seenDomains.add(domain)) {
           appendLine(_formatParts(scanned.ip, scanned.domains, scanned.comment));
         } else {
           appendLine('# invalid hosts (repeated): ${scanned.ip} $domain');
@@ -185,7 +190,7 @@ String _removeDuplicateRecords(String content, String? eol) {
         final newDomains = <String>[];
         final duplicateDomains = <String>[];
         for (final domain in scanned.domains) {
-          if (seen.add(domain)) {
+          if (seenDomains.add(domain)) {
             newDomains.add(domain);
           } else {
             duplicateDomains.add(domain);
@@ -201,11 +206,11 @@ String _removeDuplicateRecords(String content, String? eol) {
       }
     }
 
-    if (nlIdx == -1) {
+    if (newlineIndex == -1) {
       break;
     }
-    lineStart = nlIdx + 1;
+    lineStart = newlineIndex + 1;
   }
 
-  return out.toString();
+  return output.toString();
 }

@@ -71,6 +71,8 @@ final class FindPosition {
       '$endLine:$endLinePos, match: $match)';
 }
 
+const int _newlineCodeUnit = 0x0A;
+
 /// Finds all matches of [pattern] in [content] and computes line/column
 /// positions matching the reference line-tracking algorithm in O(N) time.
 List<FindPosition> findPositionsInContent(
@@ -80,8 +82,8 @@ List<FindPosition> findPositionsInContent(
 }) {
   final matchedTexts = <String>[];
   if (global) {
-    for (final m in pattern.allMatches(content)) {
-      final text = m.group(0);
+    for (final match in pattern.allMatches(content)) {
+      final text = match.group(0);
       if (text != null) {
         matchedTexts.add(text);
       }
@@ -101,6 +103,8 @@ List<FindPosition> findPositionsInContent(
   final resultItems = <FindPosition>[];
   var line = 1;
   var cursor = 0;
+  var currentLineStart = 0;
+  var currentLineEnd = -1;
 
   for (final matched in matchedTexts) {
     final matchStart = content.indexOf(matched, cursor);
@@ -108,26 +112,34 @@ List<FindPosition> findPositionsInContent(
       continue;
     }
 
-    line += _countNewlines(content, cursor, matchStart);
+    for (var offset = cursor; offset < matchStart; offset += 1) {
+      if (content.codeUnitAt(offset) == _newlineCodeUnit) {
+        line += 1;
+        currentLineStart = offset + 1;
+        currentLineEnd = -1;
+      }
+    }
+
     final matchEnd = matchStart + matched.length;
+    final before = content.substring(currentLineStart, matchStart);
 
-    final prevNl = matchStart == 0 ? -1 : content.lastIndexOf('\n', matchStart - 1);
-    final before = content.substring(prevNl + 1, matchStart);
+    if (currentLineEnd == -1 || matchEnd > currentLineEnd) {
+      final nextNewlineIndex = content.indexOf('\n', matchEnd);
+      currentLineEnd =
+          nextNewlineIndex == -1 ? content.length : nextNewlineIndex;
+    }
+    final after = content.substring(matchEnd, currentLineEnd);
 
-    final nextNl = content.indexOf('\n', matchEnd);
-    final after = nextNl == -1
-        ? content.substring(matchEnd)
-        : content.substring(matchEnd, nextNl);
-
-    final lastMatchNl = matched.lastIndexOf('\n');
+    final lastMatchNewlineIndex = matched.lastIndexOf('\n');
     final int endLine;
     final int endLinePos;
-    if (lastMatchNl == -1) {
+    if (lastMatchNewlineIndex == -1) {
       endLine = line;
       endLinePos = before.length + matched.length;
     } else {
       endLine = line + _countNewlines(matched, 0, matched.length);
-      endLinePos = matched.length - lastMatchNl - 1;
+      endLinePos = matched.length - lastMatchNewlineIndex - 1;
+      currentLineStart = matchStart + lastMatchNewlineIndex + 1;
     }
 
     resultItems.add(
@@ -154,8 +166,8 @@ List<FindPosition> findPositionsInContent(
 
 int _countNewlines(String text, int start, int end) {
   var count = 0;
-  for (var i = start; i < end; i += 1) {
-    if (text.codeUnitAt(i) == 0x0A) {
+  for (var offset = start; offset < end; offset += 1) {
+    if (text.codeUnitAt(offset) == _newlineCodeUnit) {
       count += 1;
     }
   }
