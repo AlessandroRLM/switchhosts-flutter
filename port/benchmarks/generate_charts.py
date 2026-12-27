@@ -340,109 +340,183 @@ def _build_boot_and_bundle_chart(targets: dict[str, dict[str, object]]) -> str:
 
 
 def _build_phase2_compute_chart() -> str:
-    width, height = 1000, 476
-    rows: list[tuple[str, float, float, str]] = [
-        ("Global Find · 100 hits (50k)", 798.0, 46.0, "17.3x · Isolate.run"),
-        ("Aggregate + dedup (50k)", 211.0, 78.0, "2.7x · Isolate.run"),
-        ("Normalize dedup (50k)", 188.0, 52.0, "3.6x"),
-        ("Tokenize syntax (50k)", 50.0, 44.0, "1.14x"),
-        ("Warm /api/list (live app)", 9.4, 2.9, "3.2x · Content-Length"),
+    width, height = 1000, 520
+    # Ordered by speedup magnitude (largest improvement first).
+    # Each row compares Phase 2 time as a percentage of Phase 1 (100% baseline)
+    # so workloads across 3 ms..10,000 ms read cleanly at a single glance.
+    rows: list[tuple[str, str, float, str, str, str]] = [
+        (
+            "Global Find · 49,999 hits",
+            "O(N×M) → O(N) + Isolate.run",
+            0.9,
+            ">10,000 ms",
+            "90 ms",
+            ">110×",
+        ),
+        (
+            "Global Find · 100 hits (50k)",
+            "O(N) scan + Isolate.run",
+            5.8,
+            "798 ms",
+            "46 ms",
+            "17.3×",
+        ),
+        (
+            "Normalize dedup (50k lines)",
+            "Single-pass scanner",
+            27.7,
+            "188 ms",
+            "52 ms",
+            "3.6×",
+        ),
+        (
+            "Warm /api/list (live app)",
+            "Content-Length + cached list",
+            31.0,
+            "9.4 ms",
+            "2.9 ms",
+            "3.2×",
+        ),
+        (
+            "Aggregate + dedup (50k lines)",
+            "Off-thread via Isolate.run",
+            37.0,
+            "211 ms",
+            "78 ms",
+            "2.7×",
+        ),
+        (
+            "Tokenize syntax (50k lines)",
+            "Fast leading-char scan",
+            88.0,
+            "50 ms",
+            "44 ms",
+            "1.14×",
+        ),
     ]
 
-    x_left = 244
+    x_left = 256
     x_right = 736
     plot_w = x_right - x_left
-    domain_max = 840.0
 
-    def x_for(ms: float) -> int:
-        return round(x_left + (ms / domain_max) * plot_w)
+    def x_for_pct(pct: float) -> int:
+        return round(x_left + (pct / 100.0) * plot_w)
 
     parts: list[str] = [
         _svg_header(
             slug="phase2-compute",
             width=width,
             height=height,
-            title="Phase 1 vs Phase 2 Profile-Driven AOT Speedups",
+            title="Phase 2 Latency vs Phase 1 Baseline",
             desc=(
-                "Horizontal dumbbell chart showing Phase 1 versus Phase 2 Dart AOT "
-                "latencies in milliseconds on a 50,000-line hosts file and live HTTP API."
+                "Horizontal paired bar chart showing Phase 2 latency as a percentage "
+                "of the Phase 1 baseline across six profiled Dart AOT and live HTTP "
+                "workloads, with exact millisecond values and speedup multipliers."
             ),
         ),
         f'  <text x="36" y="36" fill="{ACCENT}" font-family="{FONT_MONO}" '
         f'font-size="11" font-weight="600" letter-spacing="1.8">'
         f'PROFILE-DRIVEN OPTIMIZATION · DART AOT 50,000-LINE WORKLOAD</text>\n',
         f'  <text x="36" y="66" fill="{INK}" font-family="{FONT_SANS}" '
-        f'font-size="24" font-weight="700">Phase 1 vs Phase 2 latency (ms, lower is better)</text>\n',
+        f'font-size="24" font-weight="700">How much time Phase 2 cut per workload</text>\n',
         f'  <text x="36" y="88" fill="{MUTED}" font-family="{FONT_SANS}" '
-        f'font-size="13">Ordered by Phase 1 baseline latency · lib/src/data/ storage semantics untouched</text>\n',
+        f'font-size="13">Each row scales Phase 1 = 100% baseline · shorter blue bar means faster · lib/src/data/ untouched</text>\n',
+        # Column headers for right-hand exact table
+        f'  <text x="756" y="114" fill="{SOFT}" font-family="{FONT_MONO}" '
+        f'font-size="10" font-weight="600" letter-spacing="0.8">PHASE 1 → PHASE 2</text>\n',
+        f'  <text x="960" y="114" fill="{ACCENT}" font-family="{FONT_MONO}" '
+        f'font-size="10" font-weight="700" letter-spacing="0.8" text-anchor="end">SPEEDUP</text>\n',
     ]
 
-    y_top = 114
-    y_bottom = 354
-    for tick in [0, 200, 400, 600, 800]:
-        tx = x_for(float(tick))
+    y_top = 124
+    y_bottom = 450
+    for tick in [0, 25, 50, 75, 100]:
+        tx = x_for_pct(float(tick))
+        stroke = RULE_AXIS if tick in (0, 100) else RULE
+        dash = ' stroke-dasharray="3,3"' if tick == 100 else ""
         parts.append(
             f'  <line x1="{tx}" y1="{y_top}" x2="{tx}" y2="{y_bottom}" '
-            f'stroke="{RULE_AXIS if tick == 0 else RULE}" stroke-width="1"/>\n'
+            f'stroke="{stroke}" stroke-width="1"{dash}/>\n'
         )
         parts.append(
-            f'  <text x="{tx}" y="{y_bottom + 20}" fill="{SOFT}" '
-            f'font-family="{FONT_MONO}" font-size="11" text-anchor="middle">'
-            f'{tick} ms</text>\n'
+            f'  <text x="{tx}" y="{y_bottom + 18}" fill="{SOFT}" '
+            f'font-family="{FONT_MONO}" font-size="10.5" text-anchor="middle">'
+            f'{tick}%</text>\n'
         )
 
-    row_ys = [144, 192, 240, 288, 336]
-    for (label, p1, p2, note), ry in zip(rows, row_ys):
-        x1 = x_for(p1)
-        x2 = x_for(p2)
+    row_starts = [136, 188, 240, 292, 344, 396]
+    bar_h = 15
+    bar_gap = 4
+    for (label, sub, p2_pct, p1_ms, p2_ms, speedup), ry in zip(rows, row_starts):
+        # Row title + technique subtitle
         parts.append(
-            f'  <text x="{x_left - 16}" y="{ry + 4}" fill="{INK}" '
-            f'font-family="{FONT_SANS}" font-size="13" font-weight="600" '
+            f'  <text x="{x_left - 16}" y="{ry + 14}" fill="{INK}" '
+            f'font-family="{FONT_SANS}" font-size="13" font-weight="700" '
             f'text-anchor="end">{escape(label)}</text>\n'
         )
-        # Connector before dots
         parts.append(
-            f'  <line x1="{x2}" y1="{ry}" x2="{x1}" y2="{ry}" '
-            f'stroke="{CONNECTOR}" stroke-width="2"/>\n'
-        )
-        # Hollow Phase 1 reference dot
-        parts.append(
-            f'  <circle cx="{x1}" cy="{ry}" r="6" fill="{PAPER}" '
-            f'stroke="{MUTED}" stroke-width="1.8"/>\n'
-        )
-        # Solid Flutter Blue Phase 2 focal dot
-        parts.append(
-            f'  <circle cx="{x2}" cy="{ry}" r="6" fill="{ACCENT}" '
-            f'stroke="{INK}" stroke-width="1.2"/>\n'
+            f'  <text x="{x_left - 16}" y="{ry + 30}" fill="{SOFT}" '
+            f'font-family="{FONT_MONO}" font-size="10" '
+            f'text-anchor="end">{escape(sub)}</text>\n'
         )
 
-        p1_txt = f"{p1:.1f}" if p1 < 20 else f"{p1:.0f}"
-        p2_txt = f"{p2:.1f}" if p2 < 20 else f"{p2:.0f}"
-
-        # Place combined crisp readout to the right of the rightmost dot
-        readout_x = max(x1, x2) + 14
+        # Upper bar: Phase 1 baseline (100%)
         parts.append(
-            f'  <text x="{readout_x}" y="{ry + 4}" fill="{ACCENT}" '
-            f'font-family="{FONT_MONO}" font-size="11" font-weight="700">'
-            f'{p1_txt} → {p2_txt} ms'
-            f'<tspan dx="8" fill="{SOFT}" font-weight="400" font-size="10.5">({escape(note)})</tspan>'
-            f'</text>\n'
+            f'  <rect x="{x_left}" y="{ry}" width="{plot_w}" height="{bar_h}" '
+            f'rx="3" fill="{MUTED_FILL}" stroke="{MUTED_STROKE}" stroke-width="1"/>\n'
         )
 
-    # Callout card for the >10,000 ms quadratic case (kept off the 0-840ms axis to avoid distortion)
+        # Lower bar: Phase 2 remaining percentage
+        p2_y = ry + bar_h + bar_gap
+        p2_w = max(5, round((p2_pct / 100.0) * plot_w))
+        parts.append(
+            f'  <rect x="{x_left}" y="{p2_y}" width="{p2_w}" height="{bar_h}" '
+            f'rx="3" fill="{ACCENT}" stroke="{INK}" stroke-width="1"/>\n'
+        )
+
+        # Percentage label beside Phase 2 bar (inside bar if wide, outside if narrow)
+        pct_label = "<1%" if p2_pct < 1.0 else f"{round(p2_pct)}%"
+        if p2_w >= 48:
+            parts.append(
+                f'  <text x="{x_left + p2_w - 6}" y="{p2_y + 11.5}" fill="#ffffff" '
+                f'font-family="{FONT_MONO}" font-size="10" font-weight="700" '
+                f'text-anchor="end">{escape(pct_label)}</text>\n'
+            )
+        else:
+            parts.append(
+                f'  <text x="{x_left + p2_w + 6}" y="{p2_y + 11.5}" fill="{ACCENT}" '
+                f'font-family="{FONT_MONO}" font-size="10" font-weight="700">'
+                f'{escape(pct_label)}</text>\n'
+            )
+
+        # Exact ms before -> after readout
+        parts.append(
+            f'  <text x="756" y="{ry + 22}" fill="{MUTED}" '
+            f'font-family="{FONT_MONO}" font-size="11" xml:space="preserve">'
+            f'{escape(p1_ms)} → <tspan fill="{ACCENT}" font-weight="700">{escape(p2_ms)}</tspan></text>\n'
+        )
+
+        # Crisp speedup pill on right edge
+        is_big = speedup.startswith(">") or speedup.startswith("17")
+        pill_fill = ACCENT if is_big else ACCENT_FILL
+        pill_text = "#ffffff" if is_big else ACCENT
+        parts.append(
+            f'  <rect x="902" y="{ry + 6}" width="62" height="24" rx="4" '
+            f'fill="{pill_fill}" stroke="{ACCENT}" stroke-width="1"/>\n'
+        )
+        parts.append(
+            f'  <text x="933" y="{ry + 22}" fill="{pill_text}" '
+            f'font-family="{FONT_MONO}" font-size="11.5" font-weight="700" '
+            f'text-anchor="middle">{escape(speedup)}</text>\n'
+        )
+
+    # Bottom legend
     parts.extend([
-        f'  <rect x="36" y="388" width="{width - 72}" height="38" rx="6" '
-        f'fill="{ACCENT_FILL}" stroke="{ACCENT}" stroke-width="1"/>\n',
-        f'  <text x="52" y="411" fill="{INK}" font-family="{FONT_SANS}" font-size="12.5" xml:space="preserve">'
-        f'<tspan fill="{ACCENT}" font-weight="700">Off-scale fix:</tspan> '
-        f'49,999-hit global find dropped from <tspan font-family="{FONT_MONO}" font-weight="700">&gt;10,000 ms</tspan> '
-        f'(O(N×M) hang) to <tspan font-family="{FONT_MONO}" fill="{ACCENT}" font-weight="700">90 ms</tspan> '
-        f'(&gt;110× faster, off-thread via Isolate.run).</text>\n',
-        # Legend row
-        f'  <circle cx="44" cy="452" r="5" fill="{PAPER}" stroke="{MUTED}" stroke-width="1.6"/>\n',
-        f'  <text x="58" y="456" fill="{MUTED}" font-family="{FONT_SANS}" font-size="11.5">Phase 1 (1:1 port)</text>\n',
-        f'  <circle cx="204" cy="452" r="5" fill="{ACCENT}" stroke="{INK}" stroke-width="1.2"/>\n',
-        f'  <text x="218" y="456" fill="{ACCENT}" font-family="{FONT_SANS}" font-size="11.5" font-weight="600">Phase 2 (profile-optimized)</text>\n',
+        f'  <line x1="36" y1="480" x2="{width - 36}" y2="480" stroke="{RULE}" stroke-width="1"/>\n',
+        f'  <rect x="36" y="492" width="14" height="11" rx="2" fill="{MUTED_FILL}" stroke="{MUTED_STROKE}" stroke-width="1"/>\n',
+        f'  <text x="58" y="502" fill="{MUTED}" font-family="{FONT_SANS}" font-size="11.5">Phase 1 baseline (100%)</text>\n',
+        f'  <rect x="232" y="492" width="14" height="11" rx="2" fill="{ACCENT}" stroke="{INK}" stroke-width="1"/>\n',
+        f'  <text x="254" y="502" fill="{ACCENT}" font-family="{FONT_SANS}" font-size="11.5" font-weight="600">Phase 2 time remaining (lower is faster)</text>\n',
         "</svg>\n",
     ])
     return "".join(parts)

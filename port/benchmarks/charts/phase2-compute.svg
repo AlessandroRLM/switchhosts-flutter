@@ -1,49 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 476" width="1000" height="476" role="img" aria-labelledby="phase2-compute-title phase2-compute-desc">
-  <title id="phase2-compute-title">Phase 1 vs Phase 2 Profile-Driven AOT Speedups</title>
-  <desc id="phase2-compute-desc">Horizontal dumbbell chart showing Phase 1 versus Phase 2 Dart AOT latencies in milliseconds on a 50,000-line hosts file and live HTTP API.</desc>
-  <rect x="0" y="0" width="1000" height="476" rx="8" fill="#f8fafc" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img" aria-labelledby="phase2-compute-title phase2-compute-desc">
+  <title id="phase2-compute-title">Phase 2 Latency vs Phase 1 Baseline</title>
+  <desc id="phase2-compute-desc">Horizontal paired bar chart showing Phase 2 latency as a percentage of the Phase 1 baseline across six profiled Dart AOT and live HTTP workloads, with exact millisecond values and speedup multipliers.</desc>
+  <rect x="0" y="0" width="1000" height="520" rx="8" fill="#f8fafc" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
   <text x="36" y="36" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="600" letter-spacing="1.8">PROFILE-DRIVEN OPTIMIZATION · DART AOT 50,000-LINE WORKLOAD</text>
-  <text x="36" y="66" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="700">Phase 1 vs Phase 2 latency (ms, lower is better)</text>
-  <text x="36" y="88" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">Ordered by Phase 1 baseline latency · lib/src/data/ storage semantics untouched</text>
-  <line x1="244" y1="114" x2="244" y2="354" stroke="rgba(15,23,42,0.28)" stroke-width="1"/>
-  <text x="244" y="374" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" text-anchor="middle">0 ms</text>
-  <line x1="361" y1="114" x2="361" y2="354" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="361" y="374" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" text-anchor="middle">200 ms</text>
-  <line x1="478" y1="114" x2="478" y2="354" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="478" y="374" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" text-anchor="middle">400 ms</text>
-  <line x1="595" y1="114" x2="595" y2="354" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="595" y="374" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" text-anchor="middle">600 ms</text>
-  <line x1="713" y1="114" x2="713" y2="354" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="713" y="374" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" text-anchor="middle">800 ms</text>
-  <text x="228" y="148" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Global Find · 100 hits (50k)</text>
-  <line x1="271" y1="144" x2="711" y2="144" stroke="rgba(15,23,42,0.55)" stroke-width="2"/>
-  <circle cx="711" cy="144" r="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
-  <circle cx="271" cy="144" r="6" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="725" y="148" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">798 → 46 ms<tspan dx="8" fill="#64748b" font-weight="400" font-size="10.5">(17.3x · Isolate.run)</tspan></text>
-  <text x="228" y="196" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Aggregate + dedup (50k)</text>
-  <line x1="290" y1="192" x2="368" y2="192" stroke="rgba(15,23,42,0.55)" stroke-width="2"/>
-  <circle cx="368" cy="192" r="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
-  <circle cx="290" cy="192" r="6" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="382" y="196" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">211 → 78 ms<tspan dx="8" fill="#64748b" font-weight="400" font-size="10.5">(2.7x · Isolate.run)</tspan></text>
-  <text x="228" y="244" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Normalize dedup (50k)</text>
-  <line x1="274" y1="240" x2="354" y2="240" stroke="rgba(15,23,42,0.55)" stroke-width="2"/>
-  <circle cx="354" cy="240" r="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
-  <circle cx="274" cy="240" r="6" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="368" y="244" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">188 → 52 ms<tspan dx="8" fill="#64748b" font-weight="400" font-size="10.5">(3.6x)</tspan></text>
-  <text x="228" y="292" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Tokenize syntax (50k)</text>
-  <line x1="270" y1="288" x2="273" y2="288" stroke="rgba(15,23,42,0.55)" stroke-width="2"/>
-  <circle cx="273" cy="288" r="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
-  <circle cx="270" cy="288" r="6" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="287" y="292" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">50 → 44 ms<tspan dx="8" fill="#64748b" font-weight="400" font-size="10.5">(1.14x)</tspan></text>
-  <text x="228" y="340" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" text-anchor="end">Warm /api/list (live app)</text>
-  <line x1="246" y1="336" x2="250" y2="336" stroke="rgba(15,23,42,0.55)" stroke-width="2"/>
-  <circle cx="250" cy="336" r="6" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
-  <circle cx="246" cy="336" r="6" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="264" y="340" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">9.4 → 2.9 ms<tspan dx="8" fill="#64748b" font-weight="400" font-size="10.5">(3.2x · Content-Length)</tspan></text>
-  <rect x="36" y="388" width="928" height="38" rx="6" fill="#dbeafe" stroke="#0553b1" stroke-width="1"/>
-  <text x="52" y="411" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" xml:space="preserve"><tspan fill="#0553b1" font-weight="700">Off-scale fix:</tspan> 49,999-hit global find dropped from <tspan font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-weight="700">&gt;10,000 ms</tspan> (O(N×M) hang) to <tspan font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" fill="#0553b1" font-weight="700">90 ms</tspan> (&gt;110× faster, off-thread via Isolate.run).</text>
-  <circle cx="44" cy="452" r="5" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
-  <text x="58" y="456" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Phase 1 (1:1 port)</text>
-  <circle cx="204" cy="452" r="5" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="218" y="456" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Phase 2 (profile-optimized)</text>
+  <text x="36" y="66" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="700">How much time Phase 2 cut per workload</text>
+  <text x="36" y="88" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">Each row scales Phase 1 = 100% baseline · shorter blue bar means faster · lib/src/data/ untouched</text>
+  <text x="756" y="114" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="600" letter-spacing="0.8">PHASE 1 → PHASE 2</text>
+  <text x="960" y="114" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700" letter-spacing="0.8" text-anchor="end">SPEEDUP</text>
+  <line x1="256" y1="124" x2="256" y2="450" stroke="rgba(15,23,42,0.28)" stroke-width="1"/>
+  <text x="256" y="468" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10.5" text-anchor="middle">0%</text>
+  <line x1="376" y1="124" x2="376" y2="450" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <text x="376" y="468" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10.5" text-anchor="middle">25%</text>
+  <line x1="496" y1="124" x2="496" y2="450" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <text x="496" y="468" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10.5" text-anchor="middle">50%</text>
+  <line x1="616" y1="124" x2="616" y2="450" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <text x="616" y="468" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10.5" text-anchor="middle">75%</text>
+  <line x1="736" y1="124" x2="736" y2="450" stroke="rgba(15,23,42,0.28)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="736" y="468" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10.5" text-anchor="middle">100%</text>
+  <text x="240" y="150" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" text-anchor="end">Global Find · 49,999 hits</text>
+  <text x="240" y="166" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="end">O(N×M) → O(N) + Isolate.run</text>
+  <rect x="256" y="136" width="480" height="15" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="256" y="155" width="5" height="15" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="267" y="166.5" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700">&lt;1%</text>
+  <text x="756" y="158" fill="#475569" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" xml:space="preserve">&gt;10,000 ms → <tspan fill="#0553b1" font-weight="700">90 ms</tspan></text>
+  <rect x="902" y="142" width="62" height="24" rx="4" fill="#0553b1" stroke="#0553b1" stroke-width="1"/>
+  <text x="933" y="158" fill="#ffffff" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11.5" font-weight="700" text-anchor="middle">&gt;110×</text>
+  <text x="240" y="202" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" text-anchor="end">Global Find · 100 hits (50k)</text>
+  <text x="240" y="218" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="end">O(N) scan + Isolate.run</text>
+  <rect x="256" y="188" width="480" height="15" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="256" y="207" width="28" height="15" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="290" y="218.5" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700">6%</text>
+  <text x="756" y="210" fill="#475569" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" xml:space="preserve">798 ms → <tspan fill="#0553b1" font-weight="700">46 ms</tspan></text>
+  <rect x="902" y="194" width="62" height="24" rx="4" fill="#0553b1" stroke="#0553b1" stroke-width="1"/>
+  <text x="933" y="210" fill="#ffffff" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11.5" font-weight="700" text-anchor="middle">17.3×</text>
+  <text x="240" y="254" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" text-anchor="end">Normalize dedup (50k lines)</text>
+  <text x="240" y="270" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="end">Single-pass scanner</text>
+  <rect x="256" y="240" width="480" height="15" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="256" y="259" width="133" height="15" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="383" y="270.5" fill="#ffffff" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700" text-anchor="end">28%</text>
+  <text x="756" y="262" fill="#475569" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" xml:space="preserve">188 ms → <tspan fill="#0553b1" font-weight="700">52 ms</tspan></text>
+  <rect x="902" y="246" width="62" height="24" rx="4" fill="#dbeafe" stroke="#0553b1" stroke-width="1"/>
+  <text x="933" y="262" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11.5" font-weight="700" text-anchor="middle">3.6×</text>
+  <text x="240" y="306" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" text-anchor="end">Warm /api/list (live app)</text>
+  <text x="240" y="322" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="end">Content-Length + cached list</text>
+  <rect x="256" y="292" width="480" height="15" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="256" y="311" width="149" height="15" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="399" y="322.5" fill="#ffffff" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700" text-anchor="end">31%</text>
+  <text x="756" y="314" fill="#475569" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" xml:space="preserve">9.4 ms → <tspan fill="#0553b1" font-weight="700">2.9 ms</tspan></text>
+  <rect x="902" y="298" width="62" height="24" rx="4" fill="#dbeafe" stroke="#0553b1" stroke-width="1"/>
+  <text x="933" y="314" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11.5" font-weight="700" text-anchor="middle">3.2×</text>
+  <text x="240" y="358" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" text-anchor="end">Aggregate + dedup (50k lines)</text>
+  <text x="240" y="374" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="end">Off-thread via Isolate.run</text>
+  <rect x="256" y="344" width="480" height="15" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="256" y="363" width="178" height="15" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="428" y="374.5" fill="#ffffff" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700" text-anchor="end">37%</text>
+  <text x="756" y="366" fill="#475569" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" xml:space="preserve">211 ms → <tspan fill="#0553b1" font-weight="700">78 ms</tspan></text>
+  <rect x="902" y="350" width="62" height="24" rx="4" fill="#dbeafe" stroke="#0553b1" stroke-width="1"/>
+  <text x="933" y="366" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11.5" font-weight="700" text-anchor="middle">2.7×</text>
+  <text x="240" y="410" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="700" text-anchor="end">Tokenize syntax (50k lines)</text>
+  <text x="240" y="426" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="end">Fast leading-char scan</text>
+  <rect x="256" y="396" width="480" height="15" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <rect x="256" y="415" width="422" height="15" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="672" y="426.5" fill="#ffffff" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" font-weight="700" text-anchor="end">88%</text>
+  <text x="756" y="418" fill="#475569" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" xml:space="preserve">50 ms → <tspan fill="#0553b1" font-weight="700">44 ms</tspan></text>
+  <rect x="902" y="402" width="62" height="24" rx="4" fill="#dbeafe" stroke="#0553b1" stroke-width="1"/>
+  <text x="933" y="418" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11.5" font-weight="700" text-anchor="middle">1.14×</text>
+  <line x1="36" y1="480" x2="964" y2="480" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <rect x="36" y="492" width="14" height="11" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
+  <text x="58" y="502" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Phase 1 baseline (100%)</text>
+  <rect x="232" y="492" width="14" height="11" rx="2" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="254" y="502" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Phase 2 time remaining (lower is faster)</text>
 </svg>
