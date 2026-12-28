@@ -68,6 +68,6 @@
   <line x1="36" y1="480" x2="964" y2="480" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
   <rect x="36" y="492" width="14" height="11" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
   <text x="58" y="502" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Phase 1 baseline (100%)</text>
-  <rect x="232" y="492" width="14" height="11" rx="2" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
-  <text x="254" y="502" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Phase 2 time remaining (lower is faster)</text>
+  <rect x="252" y="492" width="14" height="11" rx="2" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="274" y="502" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600">Phase 2 time remaining (lower is faster)</text>
 </svg>

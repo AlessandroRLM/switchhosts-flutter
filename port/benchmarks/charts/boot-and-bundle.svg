@@ -31,27 +31,27 @@
   <text x="256" y="355" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">284 ms</text>
   <line x1="656" y1="154" x2="656" y2="372" stroke="rgba(15,23,42,0.28)" stroke-width="1"/>
   <text x="656" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">0</text>
-  <line x1="728" y1="154" x2="728" y2="372" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="728" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">100</text>
-  <line x1="801" y1="154" x2="801" y2="372" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="801" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">200</text>
-  <line x1="874" y1="154" x2="874" y2="372" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
-  <text x="874" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">300</text>
+  <line x1="727" y1="154" x2="727" y2="372" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <text x="727" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">100</text>
+  <line x1="797" y1="154" x2="797" y2="372" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <text x="797" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">200</text>
+  <line x1="868" y1="154" x2="868" y2="372" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
+  <text x="868" y="388" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="10" text-anchor="middle">300</text>
   <text x="644" y="187" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" text-anchor="end">Electron v4.3.0</text>
-  <rect x="656" y="170" width="212" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
-  <text x="876" y="182" fill="#0f172a" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">292.5 MB</text>
-  <text x="876" y="195" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(86.1 MB dist)</text>
+  <rect x="656" y="170" width="207" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="871" y="182" fill="#0f172a" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">292.5 MB</text>
+  <text x="871" y="195" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(86.1 MB dist)</text>
   <text x="644" y="243" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" text-anchor="end">Tauri 2 beta.22</text>
-  <rect x="656" y="226" width="171" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
-  <text x="835" y="238" fill="#0f172a" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">236.2 MB</text>
-  <text x="835" y="251" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(73.5 MB dist)</text>
+  <rect x="656" y="226" width="167" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="831" y="238" fill="#0f172a" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">236.2 MB</text>
+  <text x="831" y="251" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(73.5 MB dist)</text>
   <text x="644" y="299" fill="#0f172a" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" text-anchor="end">Flutter Phase 1</text>
-  <rect x="656" y="282" width="18" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
-  <text x="682" y="294" fill="#0f172a" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">24.7 MB</text>
-  <text x="682" y="307" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(10.1 MB dist)</text>
+  <rect x="656" y="282" width="17" height="26" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+  <text x="681" y="294" fill="#0f172a" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">24.7 MB</text>
+  <text x="681" y="307" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(10.1 MB dist)</text>
   <text x="644" y="355" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" text-anchor="end">Flutter Phase 2</text>
-  <rect x="656" y="338" width="17" height="26" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
-  <text x="681" y="350" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">23.3 MB</text>
-  <text x="681" y="363" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(9.5 MB dist)</text>
-  <text x="36" y="432" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Fairness note: Tauri AppImage bundles WebKitGTK (236.2 MB / 73.5 MB compressed); its system-WebKit .deb binary is 8.8 MB. Flutter Phase 2 libapp.so is 5.7 MB.</text>
+  <rect x="656" y="338" width="16" height="26" rx="3" fill="#0553b1" stroke="#0f172a" stroke-width="1.2"/>
+  <text x="680" y="350" fill="#0553b1" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="11" font-weight="700">23.3 MB</text>
+  <text x="680" y="363" fill="#64748b" font-family="'Adwaita Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace" font-size="9.5">(9.5 MB dist)</text>
+  <text x="36" y="432" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.2">Fairness note: Tauri AppImage bundles WebKitGTK (236.2 MB / 73.5 MB compressed); its system-WebKit .deb binary is 8.8 MB. Flutter Phase 2 libapp.so is 5.7 MB.</text>
 </svg>

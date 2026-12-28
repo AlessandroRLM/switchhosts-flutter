@@ -1,5 +1,7 @@
 # SwitchHosts (Flutter)
 
+English | [Español](README.es.md)
+
 An unofficial, experimental Flutter Linux desktop port of SwitchHosts `v4.3.0`. This fork is maintained independently under Apache-2.0 and is not affiliated with `oldj`.
 
 SwitchHosts (Flutter) tests a practical alternative to the Electron-vs-Rust desktop split. It keeps `v4.3.0` behavior intact while compiling to a single native AOT process with Dart 3 and Flutter.

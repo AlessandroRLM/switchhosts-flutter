@@ -46,8 +46,8 @@
   <line x1="36" y1="466" x2="964" y2="466" stroke="rgba(15,23,42,0.10)" stroke-width="1"/>
   <rect x="36" y="482" width="14" height="12" rx="2" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/>
   <text x="58" y="492" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12">Total PSS (proportional shared + private)</text>
-  <rect x="320" y="482" width="14" height="12" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
-  <text x="342" y="492" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12">Private_Dirty (unique unshared RAM)</text>
-  <rect x="590" y="482" width="14" height="12" rx="2" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
-  <text x="612" y="492" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600">Flutter Phase 2 (focal)</text>
+  <rect x="360" y="482" width="14" height="12" rx="2" fill="#cbd5e1" stroke="#475569" stroke-width="1"/>
+  <text x="382" y="492" fill="#475569" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12">Private_Dirty (unique unshared RAM)</text>
+  <rect x="650" y="482" width="14" height="12" rx="2" fill="#0553b1" stroke="#0f172a" stroke-width="1"/>
+  <text x="672" y="492" fill="#0553b1" font-family="'Adwaita Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600">Flutter Phase 2 (focal)</text>
 </svg>
